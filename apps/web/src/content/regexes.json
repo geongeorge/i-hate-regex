@@ -710,16 +710,19 @@
           "category": "Text",
         "example": "漢字",
         "description": "Chinese characters, including those used in Japanese and Korean.",
-          "regex": "^[\\u4E00-\\u9FFF\\u3400-\\u4DBF\\u20000-\\u2A6DF\\u2A700-\\u2B73F\\u2B740-\\u2B81F\\u2B820-\\u2CEAF\\u2CEB0-\\u2EBEF\\u30000-\\u3134F\\uF900-\\uFAFF\\u2E80-\\u2EFF\\u31C0-\\u31EF\\u3000-\\u303F\\u2FF0-\\u2FFF\\u3300-\\u33FF\\uFE30-\\uFE4F\\uF900-\\uFAFF\\u2F800-\\u2FA1F\\u3200-\\u32FF\\u1F200-\\u1F2FF\\u2F00-\\u2FDF]+$",
-          "flag": "gm",
+          "regex": "^[\\u4E00-\\u9FFF\\u3400-\\u4DBF\\u{20000}-\\u{2A6DF}\\u{2A700}-\\u{2B73F}\\u{2B740}-\\u{2B81F}\\u{2B820}-\\u{2CEAF}\\u{2CEB0}-\\u{2EBEF}\\u{30000}-\\u{3134F}\\u2E80-\\u2EFF\\u31C0-\\u31EF\\u3000-\\u303F\\u2FF0-\\u2FFF\\u3300-\\u33FF\\uFE30-\\uFE4F\\uF900-\\uFAFF\\u{2F800}-\\u{2FA1F}\\u3200-\\u32FF\\u{1F200}-\\u{1F2FF}\\u2F00-\\u2FDF]+$",
+          "flag": "gmu",
           "matchText": [
               "今",
               "具",
-              "雇"
+              "雇",
+              "𠀀",
+              "A",
+              "1"
           ],
           "cheatRegex": [
-            "/\\w/",
-            "/[0-9]/",
+            "/[a-z]/",
+            "/ab+c/",
             "/$/",
             "/^/"
           ],

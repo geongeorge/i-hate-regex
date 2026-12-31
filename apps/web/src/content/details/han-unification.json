@@ -1,5 +1,5 @@
 {
-  "verdict": "Broken. It needs the u flag to work, and without it, it also matches English letters and digits.",
+  "verdict": "Matches the listed CJK blocks, including punctuation. Use the Han script property if you only want Han characters.",
   "cases": [
     {
       "text": "漢字",
@@ -15,23 +15,28 @@
       "text": "今 日",
       "match": false,
       "note": "Spaces aren’t matched"
-    }
-  ],
-  "failures": [
+    },
     {
       "text": "hello",
-      "match": true,
-      "note": "Without `u`, `\\u20000` is read as `\\u2000` followed by a 0. That creates a range from `0` that includes all Latin letters"
+      "match": false,
+      "note": "Latin letters are outside the listed ranges"
     },
     {
       "text": "こんにちは",
-      "match": true,
+      "match": false,
       "note": "Hiragana, which isn’t Han"
     },
     {
       "text": "𠀀",
-      "match": false,
+      "match": true,
       "note": "A real Han character from one of the extended blocks"
+    }
+  ],
+  "failures": [
+    {
+      "text": "。",
+      "match": true,
+      "note": "The CJK punctuation block includes the ideographic full stop"
     }
   ],
   "instead": {
