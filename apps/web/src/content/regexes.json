@@ -517,6 +517,31 @@
         "tags" : ["crypto", "address"]
     },
     {
+        "id": "nano-address",
+        "title": "nano address",
+        "tagline": "match nano (xno) addresses",
+        "description": "A Nano address identifies an account of the Nano (XNO) cryptocurrency: nano_ (or the older xrb_) followed by 60 lowercase base32 characters.",
+        "regex": "^(nano|xrb)_[13][13-9a-km-uw-z]{59}$",
+        "flag": "gm",
+        "matchText": [
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+            "xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+            "nano_11131a3ia3a81w61k4id3i8iw5ri46b3871o4rdji8at5eg3t9izij86w3hz",
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr",
+            "nano_2t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+            "1KFHE7w8BhaENAswwryaoccDb6qcT6DbYY"
+        ],
+        "cheatRegex": [
+            "/[a-zA-Z]/",
+            "/$/",
+            "/^/",
+            "/[a-zA-Z0-9]/",
+            "/(hello){1,3}/"
+        ],
+        "embedHeight": 300,
+        "tags": ["crypto", "address"]
+    },
+    {
         "id": "emoji",
         "title": "emoji",
         "tagline": "match emojis",
