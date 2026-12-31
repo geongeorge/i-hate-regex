@@ -33,7 +33,10 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
-      { rel: 'icon', href: '/favicon.ico' },
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/site.webmanifest' },
     ],
     scripts: import.meta.env.PROD
       ? [
@@ -58,7 +61,6 @@ function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link to="/" className="brand" aria-label="iHateRegex home">
-          <img src="/apple-touch-icon.png" alt="" width="26" height="26" />
           <span>i<span className="brand-hate">Hate</span>Regex</span>
         </Link>
 
@@ -67,29 +69,23 @@ function SiteHeader() {
         </button>
 
         <nav id="site-navigation" className={open ? 'site-nav open' : 'site-nav'} aria-label="Primary navigation">
-          <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            Library
-          </Link>
-          <Link to="/cheatsheet" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            Cheatsheet
-          </Link>
-          <Link to="/community" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            Community
-          </Link>
-          {session?.user && (
-            <Link to="/me" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-              My regexes
-            </Link>
-          )}
-          <ThemeToggle />
-          {!isPending && (session?.user ? (
-            <button className="nav-auth-button" type="button" onClick={logOut} title={`Signed in as ${session.user.email}`}>Log out</button>
-          ) : (
-            <Link to="/auth" search={{ returnTo: '/me' }} onClick={() => setOpen(false)}>Log in</Link>
-          ))}
-          <Link to="/playground" className="nav-cta" onClick={() => setOpen(false)}>
-            Playground
-          </Link>
+          <div className="nav-links">
+            <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>Library</Link>
+            <Link to="/cheatsheet" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>Cheatsheet</Link>
+            <Link to="/community" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>Community</Link>
+            {session?.user && (
+              <Link to="/me" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>My regexes</Link>
+            )}
+          </div>
+          <div className="nav-actions">
+            <ThemeToggle />
+            {!isPending && (session?.user ? (
+              <button className="nav-auth" type="button" onClick={logOut} title={`Signed in as ${session.user.email}`}>Log out</button>
+            ) : (
+              <Link to="/auth" search={{ returnTo: '/me' }} className="nav-auth" onClick={() => setOpen(false)}>Log in</Link>
+            ))}
+            <Link to="/playground" className="nav-playground" onClick={() => setOpen(false)}>Playground</Link>
+          </div>
         </nav>
       </div>
     </header>
