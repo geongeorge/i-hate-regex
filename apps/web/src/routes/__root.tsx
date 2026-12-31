@@ -58,7 +58,6 @@ function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link to="/" className="brand" aria-label="iHateRegex home">
-          <img src="/apple-touch-icon.png" alt="" width="30" height="30" />
           <span>i<span className="brand-hate">Hate</span>Regex</span>
         </Link>
 
@@ -68,10 +67,10 @@ function SiteHeader() {
 
         <nav id="site-navigation" className={open ? 'site-nav open' : 'site-nav'} aria-label="Primary navigation">
           <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            Patterns
+            Library
           </Link>
           <Link to="/cheatsheet" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            Basics
+            Cheatsheet
           </Link>
           <Link to="/community" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
             Community

@@ -63,28 +63,27 @@ function LibraryRegex() {
       mode="library"
       embedPath={`/embed/expr/${id}`}
       intro={
-        <>
-          <p className="pattern-lead">{description}</p>
+        <div className="pattern-intro">
+          <p>{description}</p>
           {detail && (
             <p className="verdict">
-              <strong>Good to know</strong>
-              <span><InlineMarkdown>{detail.verdict}</InlineMarkdown> <a href="#instead">What to do instead</a></span>
+              <InlineMarkdown>{detail.verdict}</InlineMarkdown> <a href="#instead">What to do instead</a>
             </p>
           )}
-        </>
+        </div>
       }
-    >
-      {detail && <PatternDetail {...detail} />}
-      {related.length > 0 && (
-        <nav className="detail-section" aria-labelledby="related-title">
-          <h2 id="related-title">You might also need</h2>
-          <ul className="related">
+      aside={related.length > 0 && (
+        <nav className="related" aria-labelledby="related-title">
+          <h2 id="related-title">Related patterns</h2>
+          <ul>
             {related.map((item) => (
               <li key={item.id}><Link to="/expr/$id" params={{ id: item.id }}>{item.title}</Link></li>
             ))}
           </ul>
         </nav>
       )}
+    >
+      {detail && <PatternDetail {...detail} />}
     </RegexWorkbench>
   )
 }

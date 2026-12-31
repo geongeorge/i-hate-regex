@@ -14,7 +14,6 @@
     "start": "node --env-file-if-exists=.env.local scripts/migrate.mjs && node .output/server/index.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^6.0.2",
     "@ihateregex/railviz": "workspace:*",
     "@ihateregex/regex-railroad-diagram": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",

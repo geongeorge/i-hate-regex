@@ -15,9 +15,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource-variable/nunito':
-        specifier: ^6.0.2
-        version: 6.0.2
       '@ihateregex/railviz':
         specifier: workspace:*
         version: link:../../packages/regex-railviz
@@ -274,9 +271,6 @@ packages:
 
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
-
-  '@fontsource-variable/nunito@6.0.2':
-    resolution: {integrity: sha512-eGfJQv5VPjITzOCZk2kENATPr6mPXC42j45jrOyruEbJHS1Mg4Z3zp4lDSqu8lav058qSW+EjQS5zkKqqd8oSA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1958,8 +1952,6 @@ snapshots:
     dependencies:
       tslib: 2.8.1
     optional: true
-
-  '@fontsource-variable/nunito@6.0.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

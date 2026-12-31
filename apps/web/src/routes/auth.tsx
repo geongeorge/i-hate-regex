@@ -88,8 +88,8 @@ function AuthPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <h1>{mode === 'login' ? 'Welcome back' : 'Create an account'}</h1>
-        <p>{mode === 'login' ? 'Log in to save your regexes and share them.' : 'Your regexes stay private unless you publish them.'}</p>
+        <h1>{mode === 'login' ? 'Log in' : 'Create an account'}</h1>
+        <p>{mode === 'login' ? 'To save regexes and publish them.' : 'Your regexes stay private unless you publish them.'}</p>
         <div className="auth-tabs" role="tablist" aria-label="Authentication mode">
           <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(null) }}>Log in</button>
           <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(null) }}>Create account</button>
