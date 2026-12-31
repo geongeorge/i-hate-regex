@@ -1,0 +1,86 @@
+{
+  "verdict": "Don’t use this for new code. It matches ordinary punctuation and splits many emoji in half.",
+  "cases": [
+    {
+      "text": "😍",
+      "match": true,
+      "note": "A single emoji"
+    },
+    {
+      "text": "⚓",
+      "match": true,
+      "note": "An older symbol"
+    },
+    {
+      "text": "©",
+      "match": true,
+      "note": "The copyright sign counts too"
+    },
+    {
+      "text": "abc",
+      "match": false,
+      "note": "Plain text"
+    }
+  ],
+  "failures": [
+    {
+      "text": "“quoted”",
+      "match": true,
+      "finds": "“",
+      "note": "Curly quotes fall inside `\\u2000-\\u3300`"
+    },
+    {
+      "text": "€5",
+      "match": true,
+      "finds": "€",
+      "note": "So does the euro sign"
+    },
+    {
+      "text": "こんにちは",
+      "match": true,
+      "finds": "こ",
+      "note": "And all of hiragana"
+    },
+    {
+      "text": "👨‍👩‍👧",
+      "match": true,
+      "finds": "👨",
+      "note": "A family is three emoji joined together. It finds the first"
+    },
+    {
+      "text": "🇮🇳",
+      "match": true,
+      "finds": "🇮",
+      "note": "A flag is two characters. It finds half"
+    }
+  ],
+  "instead": {
+    "title": "Use the emoji property built into regex",
+    "body": "JavaScript now has `\\p{RGI_Emoji}`, which matches whole emoji from the official Unicode list. It is still a regex, but Unicode maintains the list. To count what a reader sees as characters, use `Intl.Segmenter`.",
+    "tests": [
+      {
+        "args": [
+          "Go 🇮🇳 👍🏽"
+        ],
+        "returns": [
+          "🇮🇳",
+          "👍🏽"
+        ]
+      },
+      {
+        "args": [
+          "👨‍👩‍👧"
+        ],
+        "returns": [
+          "👨‍👩‍👧"
+        ]
+      },
+      {
+        "args": [
+          "“こ€5”"
+        ],
+        "returns": []
+      }
+    ]
+  }
+}

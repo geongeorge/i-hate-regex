@@ -1,0 +1,67 @@
+{
+  "verdict": "Broken. It needs the u flag to work, and without it, it also matches English letters and digits.",
+  "cases": [
+    {
+      "text": "漢字",
+      "match": true,
+      "note": "Han characters"
+    },
+    {
+      "text": "今",
+      "match": true,
+      "note": "A single character"
+    },
+    {
+      "text": "今 日",
+      "match": false,
+      "note": "Spaces aren’t matched"
+    }
+  ],
+  "failures": [
+    {
+      "text": "hello",
+      "match": true,
+      "note": "Without `u`, `\\u20000` is read as `\\u2000` followed by a 0. That creates a range from `0` that includes all Latin letters"
+    },
+    {
+      "text": "こんにちは",
+      "match": true,
+      "note": "Hiragana, which isn’t Han"
+    },
+    {
+      "text": "𠀀",
+      "match": false,
+      "note": "A real Han character from one of the extended blocks"
+    }
+  ],
+  "instead": {
+    "title": "Use the Han property built into regex",
+    "body": "`\\p{Script=Han}` covers every block, including ones added after this pattern was written. It is still a regex, but Unicode maintains the list.",
+    "tests": [
+      {
+        "args": [
+          "漢字"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "𠀀"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "hello"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "こんにちは"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

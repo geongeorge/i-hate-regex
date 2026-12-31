@@ -1,0 +1,71 @@
+{
+  "verdict": "Good for checking a slug. To make one from a title, use code.",
+  "cases": [
+    {
+      "text": "best-way",
+      "match": true,
+      "note": "Two words"
+    },
+    {
+      "text": "a",
+      "match": true,
+      "note": "One character is enough"
+    },
+    {
+      "text": "at-the--sky",
+      "match": false,
+      "note": "Two hyphens in a row"
+    },
+    {
+      "text": "fly-",
+      "match": false,
+      "note": "A hyphen at the end"
+    },
+    {
+      "text": "My-Post",
+      "match": false,
+      "note": "Uppercase"
+    }
+  ],
+  "failures": [
+    {
+      "text": "new",
+      "match": true,
+      "note": "Would clash with a page like /posts/new"
+    },
+    {
+      "text": "123",
+      "match": true,
+      "note": "Looks like a numeric ID"
+    },
+    {
+      "text": "café",
+      "match": false,
+      "note": "Browsers handle this, but the pattern doesn’t"
+    }
+  ],
+  "instead": {
+    "title": "Generate the slug from the title",
+    "body": "Keep a unique index on slugs, and don’t change a slug after you publish it, or old links will break. A title with no Latin letters gives an empty slug, so have an ID to fall back on.",
+    "tests": [
+      {
+        "args": [
+          "Crème Brûlée, twice!"
+        ],
+        "returns": "creme-brulee-twice"
+      },
+      {
+        "args": [
+          "  Hello -- World  "
+        ],
+        "returns": "hello-world"
+      },
+      {
+        "args": [
+          "日本語"
+        ],
+        "returns": ""
+      }
+    ]
+  }
+}

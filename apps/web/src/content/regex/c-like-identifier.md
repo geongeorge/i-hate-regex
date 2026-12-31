@@ -1,7 +1,4 @@
-The identifiers are the names given to variables, structures, functions etc in programming languages like C. 
+- `[a-zA-Z_]` is the first character: a letter or an underscore.
+- `[0-9a-zA-Z_]*` is everything after it, where digits are allowed too.
 
-An identifier can have **alphabets, numbers, and underscore (_)**.
-
-Identifiers cannot start with numbers.
-
-**Note:** Keywords cannot be used as an identifier
+The second part is the same as `\w*` in JavaScript.

@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { catalog, getCatalogNotes } from '~/data/catalog'
+import { getPatternDetail } from '~/data/details'
+import type { PatternClaim } from '~/types/regex'
 import { siteUrl } from '~/utils/seo'
 
 export const Route = createFileRoute('/llms-full.txt')({
@@ -18,6 +20,34 @@ export const Route = createFileRoute('/llms-full.txt')({
             // leave example lists empty if the pattern fails to compile
           }
 
+          const detail = getPatternDetail(entry.id)
+          const listClaims = (claims: Array<PatternClaim>) => claims
+            .map(({ text, match, finds, note }) => `- ${JSON.stringify(text)}: ${match ? 'match' : 'no match'}${finds ? `, finds ${JSON.stringify(finds)}` : ''}. ${note}`)
+            .join('\n')
+          const depth = detail
+            ? `
+### Verdict
+
+${detail.verdict}
+
+### Edge cases
+
+${listClaims(detail.cases)}
+
+### Known failures
+
+${listClaims(detail.failures)}
+
+### Instead: ${detail.instead.title}
+
+${detail.instead.body}
+
+\`\`\`js
+${detail.instead.code}
+\`\`\`
+`
+            : ''
+
           return `## ${entry.title}
 
 ${entry.description}
@@ -27,7 +57,7 @@ ${entry.description}
 - Tags: ${entry.tags.join(', ')}
 - Matches: ${matching.map((line) => `\`${line}\``).join(', ') || '—'}
 - Does not match: ${failing.map((line) => `\`${line}\``).join(', ') || '—'}
-${notes ? `\n${notes.trim()}\n` : ''}`
+${notes ? `\n${notes.trim()}\n` : ''}${depth}`
         })
 
         const body = `# iHateRegex — full pattern library

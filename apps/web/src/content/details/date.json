@@ -1,0 +1,84 @@
+{
+  "verdict": "It gets the calendar right, but some of its anchors are missing. Parsing the date is shorter and safer.",
+  "cases": [
+    {
+      "text": "29/02/2020",
+      "match": true,
+      "note": "2020 was a leap year"
+    },
+    {
+      "text": "29/02/2021",
+      "match": false,
+      "note": "2021 wasn’t"
+    },
+    {
+      "text": "31/04/2020",
+      "match": false,
+      "note": "April has 30 days"
+    },
+    {
+      "text": "1.1.2019",
+      "match": true,
+      "note": "Dots and single digits are fine"
+    },
+    {
+      "text": "01/01-2000",
+      "match": false,
+      "note": "Both separators must be the same"
+    }
+  ],
+  "failures": [
+    {
+      "text": "01/01/20245",
+      "match": true,
+      "finds": "01/01/2024",
+      "note": "There is no `$` on the last branch, so the extra digit is ignored"
+    },
+    {
+      "text": "abc31/01/2000",
+      "match": true,
+      "finds": "31/01/2000",
+      "note": "There is no `^` on the first branch, so leading text is ignored"
+    },
+    {
+      "text": "03/04/2024",
+      "match": true,
+      "note": "3 April or March 4? The pattern can’t know which one was meant"
+    },
+    {
+      "text": "2024-12-31",
+      "match": false,
+      "note": "The ISO format isn’t supported"
+    }
+  ],
+  "instead": {
+    "title": "Parse it, then check that the date didn’t move",
+    "body": "You need the date as a value anyway. Store it as `yyyy-mm-dd`, which has one meaning and sorts correctly. In a form, `<input type=\"date\">` avoids the day and month mix-up.",
+    "tests": [
+      {
+        "args": [
+          "29/02/2020"
+        ],
+        "returns": "2020-02-29"
+      },
+      {
+        "args": [
+          "31/04/2020"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "01/01/20245"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "1.1.2019"
+        ],
+        "returns": "2019-01-01"
+      }
+    ]
+  }
+}

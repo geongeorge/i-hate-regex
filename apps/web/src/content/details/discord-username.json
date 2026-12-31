@@ -1,0 +1,66 @@
+{
+  "verdict": "Out of date. Discord dropped the #1234 tags for people in 2023, so this rejects nearly every current username.",
+  "cases": [
+    {
+      "text": "KiBender#1234",
+      "match": true,
+      "note": "The old format"
+    },
+    {
+      "text": "Disコルド#0001",
+      "match": true,
+      "note": "Any characters were allowed"
+    },
+    {
+      "text": "KiBender#123",
+      "match": false,
+      "note": "The tag had four digits"
+    },
+    {
+      "text": "KiBender",
+      "match": false,
+      "note": "No tag"
+    }
+  ],
+  "failures": [
+    {
+      "text": "kibender_42",
+      "match": false,
+      "note": "A normal username today"
+    },
+    {
+      "text": "a#b#1234",
+      "match": true,
+      "note": "Old names couldn’t contain a #"
+    },
+    {
+      "text": "   #1234",
+      "match": true,
+      "note": "Three spaces count as a name"
+    }
+  ],
+  "instead": {
+    "title": "Use the current rules, and store the user ID",
+    "body": "People can change their username, but their numeric ID stays the same. If you use Discord login, the API gives you that ID. Bots still have a four-digit tag.",
+    "tests": [
+      {
+        "args": [
+          "kibender_42"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "KiBender#1234"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "two..dots"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

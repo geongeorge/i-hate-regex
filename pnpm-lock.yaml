@@ -55,6 +55,9 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
     devDependencies:
+      '@noble/hashes':
+        specifier: ^2.2.0
+        version: 2.2.0
       '@types/node':
         specifier: ^22.5.4
         version: 22.20.1

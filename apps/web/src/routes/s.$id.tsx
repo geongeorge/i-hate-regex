@@ -24,7 +24,6 @@ function SharedSnapshot() {
       initialDraft={snapshot}
       documentId={snapshot.id}
       mode="public"
-      sourceLabel="Shared regex · read only"
       sharePath={`/s/${snapshot.id}`}
       embedPath={`/embed/s/${snapshot.id}`}
     />

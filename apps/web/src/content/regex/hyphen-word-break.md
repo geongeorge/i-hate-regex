@@ -1,3 +1,6 @@
-A hyphen word break is when a word is broken into 2 using a hyphen (`-`) to be continued in the next line
+- `[a-zA-Z]` is the last letter before the break.
+- `[\-]$` is a hyphen at the end of a line. This needs the `m` flag.
+- `[\n]` is the line break.
+- `[a-zA-Z]` is the first letter on the next line.
 
-This is especially useful in scraping data when you wanna join hyphen seperated words
+The match includes a letter on each side. To join words with a replace, capture those letters and put them back.

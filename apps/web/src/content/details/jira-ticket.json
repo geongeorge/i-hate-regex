@@ -1,0 +1,73 @@
+{
+  "verdict": "Good for finding ticket numbers in commit messages. Check them against your real project keys.",
+  "cases": [
+    {
+      "text": "DAT-123",
+      "match": true,
+      "note": "A plain key"
+    },
+    {
+      "text": "Fix DAT-123: crash on login",
+      "match": true,
+      "finds": "DAT-123",
+      "note": "Finds the key inside a message"
+    },
+    {
+      "text": "A-333",
+      "match": false,
+      "note": "Project keys have at least two characters"
+    },
+    {
+      "text": "aka-48",
+      "match": false,
+      "note": "Lowercase isn’t matched"
+    }
+  ],
+  "failures": [
+    {
+      "text": "UTF-8",
+      "match": true,
+      "note": "The same shape as a ticket"
+    },
+    {
+      "text": "SHA-256",
+      "match": true,
+      "note": "And so is this"
+    },
+    {
+      "text": "WEB2-42",
+      "match": false,
+      "note": "Project keys can contain digits"
+    }
+  ],
+  "instead": {
+    "title": "Only accept your own project keys",
+    "body": "A list of project keys removes nearly every false match. To know that a ticket exists, ask the Jira API.",
+    "tests": [
+      {
+        "args": [
+          "Fix DAT-123: decode UTF-8",
+          [
+            "DAT"
+          ]
+        ],
+        "returns": [
+          "DAT-123"
+        ]
+      },
+      {
+        "args": [
+          "WEB2-42 and DAT-7",
+          [
+            "DAT",
+            "WEB2"
+          ]
+        ],
+        "returns": [
+          "WEB2-42",
+          "DAT-7"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "verdict": "Don’t use this as it is. It has no anchors, so it can cut a valid address short.",
+  "cases": [
+    {
+      "text": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+      "match": true,
+      "note": "All eight groups written out"
+    },
+    {
+      "text": "::1",
+      "match": true,
+      "note": "The loopback address"
+    },
+    {
+      "text": "::",
+      "match": true,
+      "note": "All zeros"
+    },
+    {
+      "text": "192.168.1.1",
+      "match": false,
+      "note": "An IPv4 address"
+    },
+    {
+      "text": "test:test:test:test:test:test:test:test",
+      "match": false,
+      "note": "`t` and `s` aren’t hex digits"
+    }
+  ],
+  "failures": [
+    {
+      "text": "2001:db8::1",
+      "match": true,
+      "finds": "2001:db8::",
+      "note": "The branch for a trailing `::` is tried first, so the end is lost"
+    },
+    {
+      "text": "fe80::1%eth0",
+      "match": true,
+      "finds": "fe80::",
+      "note": "The same problem. The address and its zone are both cut off"
+    },
+    {
+      "text": "1:2:3:4:5:6:7:8:9",
+      "match": true,
+      "finds": "1:2:3:4:5:6:7:8",
+      "note": "Nine groups is too many, but the first eight match"
+    },
+    {
+      "text": "12345::1",
+      "match": true,
+      "finds": "2345::",
+      "note": "Five digits is too many, so it starts from the second"
+    }
+  ],
+  "instead": {
+    "title": "Use the URL parser",
+    "body": "One address has many spellings, so you need a parser to compare them anyway. In Node, `net.isIPv6()` answers yes or no. If you must use this regex, wrap it in `^(?:...)$`, which fixes every failure listed here.",
+    "tests": [
+      {
+        "args": [
+          "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+        ],
+        "returns": "2001:db8:85a3::8a2e:370:7334"
+      },
+      {
+        "args": [
+          "2001:db8::1"
+        ],
+        "returns": "2001:db8::1"
+      },
+      {
+        "args": [
+          "1:2:3:4:5:6:7:8:9"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "12345::1"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

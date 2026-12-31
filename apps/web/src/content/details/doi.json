@@ -1,0 +1,77 @@
+{
+  "verdict": "Good for most bare DOIs. It rejects DOIs with a prefix longer than 5 digits, and links.",
+  "cases": [
+    {
+      "text": "10.1000/123456",
+      "match": true,
+      "note": "A plain DOI"
+    },
+    {
+      "text": "10.1038/issn.1476-4687",
+      "match": true,
+      "note": "The part after the slash can be almost anything"
+    },
+    {
+      "text": "10.1000/123456.",
+      "match": false,
+      "note": "A full stop at the end is left out on purpose"
+    },
+    {
+      "text": "11.1000/123456",
+      "match": false,
+      "note": "DOIs always start with 10"
+    }
+  ],
+  "failures": [
+    {
+      "text": "https://doi.org/10.1000/123456",
+      "match": false,
+      "note": "The recommended way to write a DOI"
+    },
+    {
+      "text": "10.1000.10/123456",
+      "match": false,
+      "note": "A prefix can be divided further"
+    },
+    {
+      "text": "10.1000/1",
+      "match": false,
+      "note": "It needs at least two characters after the slash"
+    },
+    {
+      "text": "10.9999/made-up",
+      "match": true,
+      "note": "The right shape doesn’t mean that it exists"
+    }
+  ],
+  "instead": {
+    "title": "Remove the link part, then look it up",
+    "body": "To find out whether a DOI is real, request `https://doi.org/api/handles/` followed by the DOI. A `responseCode` of 1 means that it exists.",
+    "tests": [
+      {
+        "args": [
+          "https://doi.org/10.1000/ABC"
+        ],
+        "returns": "10.1000/abc"
+      },
+      {
+        "args": [
+          "doi:10.1000/123456"
+        ],
+        "returns": "10.1000/123456"
+      },
+      {
+        "args": [
+          "10.1000.10/123456"
+        ],
+        "returns": "10.1000.10/123456"
+      },
+      {
+        "args": [
+          "11.1000/1"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

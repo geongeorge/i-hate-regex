@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && tsc --noEmit",
-    "check": "tsc --noEmit",
+    "build": "pnpm check:content && vite build && tsc --noEmit",
+    "check": "pnpm check:content && tsc --noEmit",
+    "check:content": "node scripts/check-content.mjs",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "preview": "vite preview",
     "start": "node --env-file-if-exists=.env.local scripts/migrate.mjs && node .output/server/index.mjs"
@@ -28,6 +29,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@noble/hashes": "^2.2.0",
     "@types/node": "^22.5.4",
     "@types/pg": "^8.20.0",
     "@types/react": "^19.0.8",

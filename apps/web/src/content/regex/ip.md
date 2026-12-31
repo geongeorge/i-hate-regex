@@ -1,7 +1,7 @@
-**Internet Protocol (ip)** addresses are the numerical identifiers of each device connected to a computer network that uses Internet Protocol for communication. This 32 bit address scheme is the first version of ip addresses.
+Regex can’t compare numbers, so 0 to 255 is spelled out by digit:
 
-The addresses are separated by period `(.)`.
+- `25[0-5]` is 250 to 255
+- `2[0-4][0-9]` is 200 to 249
+- `[01]?[0-9][0-9]?` is 0 to 199
 
-ip addresses are of the range `0.0.0.0` - `255.255.255.255`
-
-This expression will match a given string for an ip address and also considers the range.
+The first number uses that list once. The group `(\.(...)){3}` then repeats a dot and a number three times. `\b` stops a match from starting in the middle of a longer number, but nothing guards the end.

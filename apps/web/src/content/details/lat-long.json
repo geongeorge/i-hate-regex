@@ -1,0 +1,89 @@
+{
+  "verdict": "Checks that there are two numbers, not that they are a place on Earth.",
+  "cases": [
+    {
+      "text": "+90.0, -127.554334",
+      "match": true,
+      "note": "Signs and decimals are fine"
+    },
+    {
+      "text": "45, 180",
+      "match": true,
+      "note": "So are whole numbers"
+    },
+    {
+      "text": "-90., -180.",
+      "match": false,
+      "note": "A decimal point needs a digit after it"
+    },
+    {
+      "text": "45 180",
+      "match": false,
+      "note": "The comma is required"
+    }
+  ],
+  "failures": [
+    {
+      "text": "91, 181",
+      "match": true,
+      "note": "Latitude stops at 90 and longitude at 180"
+    },
+    {
+      "text": "1,234",
+      "match": true,
+      "note": "This is a number with a thousands separator"
+    },
+    {
+      "text": "-74.0060, 40.7128",
+      "match": true,
+      "note": "New York with the two values swapped, which puts it in Antarctica"
+    },
+    {
+      "text": "40.7128° N, 74.0060° W",
+      "match": false,
+      "note": "The way people often write it"
+    }
+  ],
+  "instead": {
+    "title": "Convert to numbers and check the range",
+    "body": "The range check can’t catch every swap, so be clear about the order. GeoJSON and most mapping libraries put longitude first. People say latitude first.",
+    "tests": [
+      {
+        "args": [
+          "40.7128, -74.0060"
+        ],
+        "returns": [
+          40.7128,
+          -74.006
+        ]
+      },
+      {
+        "args": [
+          "-90, 180"
+        ],
+        "returns": [
+          -90,
+          180
+        ]
+      },
+      {
+        "args": [
+          "90.1, 0"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "1,234"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "north, west"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "verdict": "Fine for spotting addresses in text, but it misses the newest type. Never send money based on this check.",
+  "cases": [
+    {
+      "text": "1KFHE7w8BhaENAswwryaoccDb6qcT6DbYY",
+      "match": true,
+      "note": "P2PKH, the original format"
+    },
+    {
+      "text": "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+      "match": true,
+      "note": "P2SH"
+    },
+    {
+      "text": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+      "match": true,
+      "note": "SegWit"
+    },
+    {
+      "text": "0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae",
+      "match": false,
+      "note": "An Ethereum address"
+    }
+  ],
+  "failures": [
+    {
+      "text": "1KFHE7w8BhaENAswwryaoccDb6qcT6DbYZ",
+      "match": true,
+      "note": "The last character is wrong, so the checksum fails"
+    },
+    {
+      "text": "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr",
+      "match": false,
+      "note": "A Taproot address. At 62 characters it is over the limit"
+    },
+    {
+      "text": "BC1QAR0SRRR7XFKVY5L643LYDNW9RE59GTZZWF5MDQ",
+      "match": false,
+      "note": "Uppercase is valid, and common in QR codes"
+    },
+    {
+      "text": "1KFHE0w8BhaENAswwryaoccDb6qcT6DbYY",
+      "match": true,
+      "note": "These addresses never contain a 0"
+    }
+  ],
+  "instead": {
+    "title": "Verify the checksum",
+    "body": "Every address has a checksum, so nearly any typo can be caught. A regex can’t calculate one. This code checks the checksum only, so for payments use a maintained library such as [bitcoinjs-lib](https://github.com/bitcoinjs/bitcoinjs-lib). Even then, a valid address can belong to the wrong person.",
+    "tests": [
+      {
+        "args": [
+          "1KFHE7w8BhaENAswwryaoccDb6qcT6DbYY"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "1KFHE7w8BhaENAswwryaoccDb6qcT6DbYZ"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "BC1QAR0SRRR7XFKVY5L643LYDNW9RE59GTZZWF5MDQ"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdp"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

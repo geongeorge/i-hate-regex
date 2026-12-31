@@ -1,0 +1,77 @@
+{
+  "verdict": "The right check for stored numbers and SMS APIs. Clean up what people type before you use it.",
+  "cases": [
+    {
+      "text": "+14155552671",
+      "match": true,
+      "note": "A US number"
+    },
+    {
+      "text": "+123456789012345",
+      "match": true,
+      "note": "15 digits, the most allowed"
+    },
+    {
+      "text": "+1234567890123456",
+      "match": false,
+      "note": "16 digits"
+    },
+    {
+      "text": "8989829304",
+      "match": false,
+      "note": "No + and country code"
+    },
+    {
+      "text": "+0123456789",
+      "match": false,
+      "note": "Country codes never start with 0"
+    }
+  ],
+  "failures": [
+    {
+      "text": "+1 415 555 2671",
+      "match": false,
+      "note": "A correct number with spaces, which is how people type it"
+    },
+    {
+      "text": "+12",
+      "match": true,
+      "note": "Far too short for any country"
+    },
+    {
+      "text": "+1415555267",
+      "match": true,
+      "note": "One digit short for the US"
+    }
+  ],
+  "instead": {
+    "title": "Clean it up first, then send a code",
+    "body": "Length rules differ by country, so use [libphonenumber-js](https://www.npmjs.com/package/libphonenumber-js) if you need to check them. A one-time code is the only proof that the number works.",
+    "tests": [
+      {
+        "args": [
+          "+1 (415) 555-2671"
+        ],
+        "returns": "+14155552671"
+      },
+      {
+        "args": [
+          "0044 20 7946 0958"
+        ],
+        "returns": "+442079460958"
+      },
+      {
+        "args": [
+          "415 555 2671"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "+12"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

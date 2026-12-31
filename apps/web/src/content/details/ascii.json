@@ -1,0 +1,67 @@
+{
+  "verdict": "Handy for finding or removing characters. On its own it doesn’t check that a whole string is ASCII.",
+  "cases": [
+    {
+      "text": " ",
+      "match": true,
+      "note": "Space is the first printable character"
+    },
+    {
+      "text": "~",
+      "match": true,
+      "note": "Tilde is the last"
+    },
+    {
+      "text": "難",
+      "match": false,
+      "note": "Outside ASCII"
+    },
+    {
+      "text": "\t",
+      "match": false,
+      "note": "Tab is ASCII, but it isn’t printable"
+    }
+  ],
+  "failures": [
+    {
+      "text": "難em",
+      "match": true,
+      "finds": "e",
+      "note": "One ASCII character is enough to pass. Use `^[ -~]*$` to check the whole string"
+    },
+    {
+      "text": "It’s",
+      "match": true,
+      "finds": "I",
+      "note": "The curly apostrophe isn’t ASCII, but the letters are"
+    }
+  ],
+  "instead": {
+    "title": "Show which characters are the problem",
+    "body": "“Invalid input” is hard to act on when the cause is a curly quote pasted from a document. If you can, accept the text as UTF-8 instead.",
+    "tests": [
+      {
+        "args": [
+          "It’s"
+        ],
+        "returns": [
+          "’"
+        ]
+      },
+      {
+        "args": [
+          "plain text"
+        ],
+        "returns": []
+      },
+      {
+        "args": [
+          "tab\there"
+        ],
+        "returns": [
+          "\t"
+        ]
+      }
+    ]
+  }
+}

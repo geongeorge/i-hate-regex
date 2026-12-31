@@ -1,0 +1,72 @@
+{
+  "verdict": "Stricter, but rarely better. Use the [simple version](/expr/email) for forms.",
+  "cases": [
+    {
+      "text": "geon@ihateregex.io",
+      "match": true,
+      "note": "A plain address"
+    },
+    {
+      "text": "\"john doe\"@example.com",
+      "match": true,
+      "note": "Quoted names can contain spaces"
+    },
+    {
+      "text": "user@[192.168.0.1]",
+      "match": true,
+      "note": "An IP address in brackets is allowed"
+    },
+    {
+      "text": "email@gmail",
+      "match": false,
+      "note": "No top-level domain"
+    },
+    {
+      "text": "john..doe@example.com",
+      "match": true,
+      "finds": "doe@example.com",
+      "note": "Two dots aren’t allowed, but with no anchors it matches the rest"
+    }
+  ],
+  "failures": [
+    {
+      "text": "user@[999.999.999.999]",
+      "match": true,
+      "note": "Each part of the IP address can be any 1 to 3 digits"
+    },
+    {
+      "text": "user@-example-.com",
+      "match": true,
+      "note": "Domain labels can’t start or end with a hyphen"
+    },
+    {
+      "text": "user@例え.jp",
+      "match": false,
+      "note": "Real non-English domains are rejected"
+    }
+  ],
+  "instead": {
+    "title": "Let the URL parser handle the domain",
+    "body": "It converts non-English domains to the form that mail servers use. You still need to send a confirmation email.",
+    "tests": [
+      {
+        "args": [
+          "user@例え.jp"
+        ],
+        "returns": "user@xn--r8jz45g.jp"
+      },
+      {
+        "args": [
+          "geon@IHATEREGEX.io"
+        ],
+        "returns": "geon@ihateregex.io"
+      },
+      {
+        "args": [
+          "email@gmail"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

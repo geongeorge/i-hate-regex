@@ -1,20 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   Cloud,
   CloudArrowUp,
-  Code,
   Copy,
-  FileText,
   FloppyDisk,
   Globe,
   LockKey,
-  MagicWand,
   PencilLine,
-  Sparkle,
 } from '@phosphor-icons/react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { CopyButton } from './CopyButton'
 import { ExpressionEditor } from './ExpressionEditor'
 import { MatchPreview } from './MatchPreview'
 import { RegexDiagram } from './RegexDiagram'
@@ -41,23 +38,30 @@ const flagOptions = [
 type Props = {
   initialDraft: RegexDraft
   documentId?: string
-  sourceLabel?: string
   mode?: 'editable' | 'library' | 'public'
   initiallyPublic?: boolean
   ownerName?: string
   sharePath?: string
   embedPath?: string
+  /** Shown under the title. */
+  intro?: ReactNode
+  /** Shown below the diagram. */
+  children?: ReactNode
+  /** Shown below the notes. */
+  aside?: ReactNode
 }
 
 export function RegexWorkbench({
   initialDraft,
   documentId,
-  sourceLabel,
   mode = 'editable',
   initiallyPublic = false,
   ownerName,
   sharePath,
   embedPath,
+  intro,
+  children,
+  aside,
 }: Props) {
   const navigate = useNavigate()
   const { data: session, isPending: sessionPending } = authClient.useSession()
@@ -103,10 +107,12 @@ export function RegexWorkbench({
   const isDirty = JSON.stringify(draft) !== JSON.stringify(savedDraft)
 
   function patchDraft(patch: Partial<RegexDraft>) {
-    if (mode !== 'editable' && !remixing) {
+    // Trying out your own text isn't an edit, so the page stays as it is.
+    const onlyTesting = Object.keys(patch).every((key) => key === 'testText')
+    if (readOnly && !onlyTesting) {
       setRemixing(true)
-      setNotice('Now remixing — the original stays untouched')
-    } else {
+      setNotice('Editing your own copy')
+    } else if (!readOnly) {
       setNotice(null)
     }
     setDraft((current) => ({ ...current, ...patch }))
@@ -211,36 +217,43 @@ export function RegexWorkbench({
   }
 
   const accessLabel = remixing
-    ? 'Remix · the original is untouched'
+    ? 'Your copy. The original won’t change.'
     : mode === 'library'
-      ? 'Curated library · edit to remix'
+      ? null
       : mode === 'public'
-        ? `${ownerName ? `Shared by ${ownerName}` : 'Community pattern'} · edit to remix`
+        ? ownerName ? `Shared by ${ownerName}` : 'Shared regex'
         : ownDocumentId
-          ? isPublic ? 'Community published' : 'Private workspace'
-          : 'New private workspace'
+          ? isPublic ? 'Published to the community' : 'Private'
+          : null
 
   return (
     <main className={`workbench-shell ${readOnly ? 'readonly-workbench' : ''}`}>
       <header className="workbench-header">
         <div className="title-field-wrap">
-          <span className="eyebrow">{remixing ? accessLabel : sourceLabel ?? accessLabel}</span>
-          <label htmlFor="regex-title" className="sr-only">Regex title</label>
-          <input
-            id="regex-title"
-            className="title-field"
-            value={draft.title}
-            onChange={(event) => patchDraft({ title: event.target.value })}
-            placeholder="Untitled regex"
-          />
+          {readOnly ? (
+            <h1 className="workbench-title">{draft.title}</h1>
+          ) : (
+            <>
+              <label htmlFor="regex-title" className="sr-only">Regex title</label>
+              <input
+                id="regex-title"
+                className="title-field"
+                value={draft.title}
+                onChange={(event) => patchDraft({ title: event.target.value })}
+                placeholder="Untitled regex"
+              />
+            </>
+          )}
+          {accessLabel && <p className="access-label">{accessLabel}</p>}
+          {intro}
         </div>
 
         <div className="save-cluster">
           {readOnly ? (
             <>
-              <span className="save-state"><PencilLine size={14} /> Edit anything to remix</span>
+              {notice && <span className="save-state" role="status">{notice}</span>}
               {mode === 'public' && <button className="button ghost-button" type="button" onClick={copyPublicLink}><Copy size={16} /> Copy link</button>}
-              <button className="button primary-button" type="button" onClick={remix}><MagicWand size={16} /> Remix in playground</button>
+              <button className="button primary-button" type="button" onClick={remix}><PencilLine size={16} /> Edit in playground</button>
             </>
           ) : (
             <>
@@ -266,7 +279,7 @@ export function RegexWorkbench({
                 onClick={save}
                 disabled={Boolean(regexError) || saving || (!isDirty && Boolean(ownDocumentId))}
               >
-                {saving ? <CloudArrowUp className="spin" size={16} /> : ownDocumentId ? <FloppyDisk size={16} /> : <Sparkle size={16} />}
+                {saving ? <CloudArrowUp className="spin" size={16} /> : <FloppyDisk size={16} />}
                 {saving ? 'Saving…' : ownDocumentId ? 'Save' : session?.user ? 'Save privately' : 'Sign in to save'}
               </button>
             </>
@@ -278,8 +291,11 @@ export function RegexWorkbench({
         <div className="workbench-primary">
           <section className={`panel expression-panel ${regexError ? 'has-error' : ''}`}>
             <div className="panel-heading compact-heading">
-              <div><span className="eyebrow">JavaScript</span><h2>Expression</h2></div>
-              <Code size={18} />
+              <h2>Expression</h2>
+              <div className="panel-tools">
+                <CopyButton text={draft.pattern} label="Copy" title="Copy the pattern on its own" />
+                <CopyButton text={`/${draft.pattern}/${draft.flags}`} label="Copy with flags" title="Copy as a JavaScript regex literal" />
+              </div>
             </div>
 
             <div className="expression-input-row">
@@ -310,13 +326,11 @@ export function RegexWorkbench({
                     onClick={() => toggleFlag(flag.value)}
                     aria-pressed={selected}
                     aria-label={`${flag.label} flag`}
-                    title={flag.label}
                   >
-                    {flag.value}
+                    <code>{flag.value}</code> {flag.label}
                   </button>
                 )
               })}
-              <span className="flag-hint" aria-hidden="true">flags</span>
             </div>
             {regexError && <p className="field-error">{regexError}</p>}
           </section>
@@ -333,13 +347,14 @@ export function RegexWorkbench({
           />
         </div>
 
-        <aside className="panel notes-panel">
+        <aside className="workbench-aside">
+        <section className="panel notes-panel">
           <div className="panel-heading notes-heading">
-            <div><span className="eyebrow">Context</span><h2>Notes</h2></div>
-            <div className="segmented-control" role="tablist" aria-label="Notes mode">
-              <button type="button" className={notesMode === 'write' ? 'active' : ''} onClick={() => setNotesMode('write')} role="tab" aria-selected={notesMode === 'write'}><FileText size={14} /> Write</button>
-              <button type="button" className={notesMode === 'preview' ? 'active' : ''} onClick={() => setNotesMode('preview')} role="tab" aria-selected={notesMode === 'preview'}><Sparkle size={14} /> Preview</button>
-            </div>
+            <h2>{mode === 'library' ? 'How it works' : 'Notes'}</h2>
+            {!readOnly && <div className="segmented-control" role="tablist" aria-label="Notes mode">
+              <button type="button" className={notesMode === 'write' ? 'active' : ''} onClick={() => setNotesMode('write')} role="tab" aria-selected={notesMode === 'write'}>Write</button>
+              <button type="button" className={notesMode === 'preview' ? 'active' : ''} onClick={() => setNotesMode('preview')} role="tab" aria-selected={notesMode === 'preview'}>Preview</button>
+            </div>}
           </div>
 
           {notesMode === 'write' ? (
@@ -350,8 +365,12 @@ export function RegexWorkbench({
             </article>
           )}
 
-          <div className="notes-footer"><span>{draft.notes.length.toLocaleString()} characters</span><span>Markdown supported</span></div>
+          {notesMode === 'write' && <div className="notes-footer">You can use Markdown.</div>}
+        </section>
+        {aside}
         </aside>
+
+        {children && <div className="workbench-details">{children}</div>}
       </div>
     </main>
   )

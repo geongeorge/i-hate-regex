@@ -29,7 +29,10 @@ function explainRange(tokens: Array<RegexToken>, range: SourceRange, nodeClass: 
   return inside.find((token) => token.start === range.start) ?? inside[0]
 }
 
-const minZoom = 0.15
+const minZoom = 0.1
+/** Below this zoom the labels are too small to read, so the diagram opens zoomed in instead. */
+const smallestReadableFit = 0.6
+const readableZoom = 0.85
 const maxZoom = 4
 const zoomStep = 1.25
 
@@ -87,12 +90,9 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
   const svgRef = useRef<SVGSVGElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef({ tx: 0, ty: 0, scale: 1 })
-  const modeRef = useRef<'fit' | 'manual'>('fit')
+  const modeRef = useRef<'open' | 'fit' | 'manual'>('open')
   const pointersRef = useRef(new Map<number, { x: number; y: number }>())
   const dragDistanceRef = useRef(0)
-  const spaceRef = useRef(false)
-  const stageHoverRef = useRef(false)
-  const [spaceDown, setSpaceDown] = useState(false)
   const [renderError, setRenderError] = useState<string | null>(null)
   const [rendering, setRendering] = useState(false)
   const [exportNote, setExportNote] = useState<string | null>(null)
@@ -116,8 +116,7 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
   useEffect(() => {
     setCollapsed(new Set())
     setNodePop(null)
-    modeRef.current = 'fit'
-    setFitMode(true)
+    modeRef.current = 'open'
   }, [pattern])
 
   useEffect(() => {
@@ -133,35 +132,10 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
     if (window.localStorage.getItem(engineStorageKey) === 'classic') setEngine('classic')
   }, [])
 
-  useEffect(() => {
-    const down = (event: KeyboardEvent) => {
-      if (event.code !== 'Space') return
-      const target = event.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
-      if (stageHoverRef.current) event.preventDefault()
-      if (!spaceRef.current) {
-        spaceRef.current = true
-        setSpaceDown(true)
-      }
-    }
-    const up = (event: KeyboardEvent) => {
-      if (event.code !== 'Space') return
-      spaceRef.current = false
-      setSpaceDown(false)
-    }
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-    }
-  }, [])
-
   function switchEngine(next: Engine) {
     setEngine(next)
     window.localStorage.setItem(engineStorageKey, next)
-    modeRef.current = 'fit'
-    setFitMode(true)
+    modeRef.current = 'open'
   }
 
   useEffect(() => {
@@ -237,22 +211,49 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
       stage.style.backgroundPosition = `${tx}px ${ty}px`
     }
     setZoomPct(Math.round(scale * 100))
-    setFitMode(modeRef.current === 'fit')
+  }
+
+  function fitScale(rect: DOMRect, size: { width: number; height: number }) {
+    return Math.max(minZoom, Math.min(1, (rect.width - 48) / size.width, (rect.height - 40) / size.height))
   }
 
   function fitView() {
     const stage = stageRef.current
     if (!stage || !natural) return
     const rect = stage.getBoundingClientRect()
-    const scale = Math.min(1, (rect.width - 48) / natural.width, (rect.height - 40) / natural.height)
-    const safeScale = Math.max(minZoom, Number.isFinite(scale) && scale > 0 ? scale : 1)
+    const scale = fitScale(rect, natural)
     viewRef.current = {
-      scale: safeScale,
-      tx: (rect.width - natural.width * safeScale) / 2,
-      ty: Math.max(16, (rect.height - natural.height * safeScale) / 2),
+      scale,
+      tx: (rect.width - natural.width * scale) / 2,
+      ty: Math.max(16, (rect.height - natural.height * scale) / 2),
     }
     modeRef.current = 'fit'
+    setFitMode(true)
     applyView()
+  }
+
+  /** Shows the whole diagram if that is readable, or else zooms in on where it starts. */
+  function openView() {
+    const stage = stageRef.current
+    const svg = svgRef.current
+    if (!stage || !svg || !natural) return
+    const rect = stage.getBoundingClientRect()
+    if (fitScale(rect, natural) >= smallestReadableFit) {
+      fitView()
+    } else {
+      const start = svg.querySelector('circle')?.getBoundingClientRect()
+      const startY = start ? (start.top + start.height / 2 - svg.getBoundingClientRect().top) / viewRef.current.scale : 0
+      const height = natural.height * readableZoom
+      const centred = (rect.height - height) / 2
+      viewRef.current = {
+        scale: readableZoom,
+        tx: 24,
+        ty: centred >= 0 ? centred : Math.min(20, Math.max(rect.height - height - 20, rect.height / 2 - startY * readableZoom)),
+      }
+      setFitMode(false)
+      applyView()
+    }
+    modeRef.current = 'open'
   }
 
   function zoomAtPoint(stageX: number, stageY: number, factor: number) {
@@ -265,23 +266,29 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
       ty: stageY - ((stageY - ty) / scale) * next,
     }
     modeRef.current = 'manual'
+    setFitMode(false)
     applyView()
   }
 
   function panBy(dx: number, dy: number) {
     viewRef.current = { ...viewRef.current, tx: viewRef.current.tx + dx, ty: viewRef.current.ty + dy }
     modeRef.current = 'manual'
+    setFitMode(false)
     applyView()
   }
 
   const stageHeight = useMemo(() => {
     if (!natural || !containerWidth) return 320
     const widthScale = Math.min(1, (containerWidth - 48) / natural.width)
-    return Math.round(Math.min(640, Math.max(300, natural.height * widthScale + 56)))
+    const fits = Math.min(widthScale, 600 / natural.height) >= smallestReadableFit
+    return fits
+      ? Math.round(Math.min(640, Math.max(300, natural.height * widthScale + 56)))
+      : Math.round(Math.min(520, Math.max(300, natural.height * readableZoom + 56)))
   }, [natural, containerWidth])
 
   useLayoutEffect(() => {
-    if (modeRef.current === 'fit') fitView()
+    if (modeRef.current === 'open') openView()
+    else if (modeRef.current === 'fit') fitView()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [natural, containerWidth, stageHeight])
 
@@ -299,8 +306,7 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
       const rect = stage.getBoundingClientRect()
-      // Scroll and pinch both zoom toward the cursor; panning is space-drag,
-      // middle-mouse, or touch only.
+      // Scroll and pinch both zoom toward the cursor; dragging pans.
       const coefficient = event.deltaMode === 1 ? 0.05 : event.ctrlKey || event.metaKey ? 0.008 : 0.002
       const factor = Math.exp(-event.deltaY * coefficient)
       zoomAtPoint(event.clientX - rect.left, event.clientY - rect.top, factor)
@@ -319,27 +325,21 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
     const stage = stageRef.current
     if (!stage) return
     if ((event.target as HTMLElement).closest('.diagram-zoom, .diagram-popover')) return
-    // Figma rules: touch always pans/pinches; mouse pans with space+drag or
-    // the middle button. A plain left-drag leaves clicks and hovers alone.
-    const isTouch = event.pointerType === 'touch'
-    const middleButton = event.pointerType === 'mouse' && event.button === 1
-    const spacePan = event.button === 0 && spaceRef.current
-    if (!isTouch && !middleButton && !spacePan) return
-    event.preventDefault()
+    if (event.pointerType === 'mouse' && event.button > 1) return
+    if (event.button === 1) event.preventDefault()
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     dragDistanceRef.current = 0
-    try {
-      stage.setPointerCapture(event.pointerId)
-    } catch {
-      // synthetic or already-released pointers can't be captured; panning still works
-    }
-    if (pointersRef.current.size === 1) setPanning(true)
   }
 
   function movePan(event: ReactPointerEvent<HTMLDivElement>) {
     const pointers = pointersRef.current
     const previous = pointers.get(event.pointerId)
     if (!previous) return
+    if (event.buttons === 0) {
+      // The button was released outside the diagram.
+      endPan(event)
+      return
+    }
 
     if (pointers.size === 2) {
       const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)
@@ -359,7 +359,14 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
       const dx = event.clientX - previous.x
       const dy = event.clientY - previous.y
       dragDistanceRef.current += Math.abs(dx) + Math.abs(dy)
-      panBy(dx, dy)
+      // Capturing straight away would swallow clicks on the diagram's parts.
+      if (dragDistanceRef.current > 5) {
+        if (!panning) {
+          stageRef.current?.setPointerCapture(event.pointerId)
+          setPanning(true)
+        }
+        panBy(dx, dy)
+      }
     }
 
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -517,11 +524,12 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
   return (
     <section className="panel diagram-panel" aria-labelledby="diagram-title">
       <div className="panel-heading">
-        <div>
-          <span className="eyebrow">Structure</span>
-          <h2 id="diagram-title">Railroad diagram</h2>
-        </div>
+        <h2 id="diagram-title">Diagram</h2>
         <div className="panel-tools">
+          <span className="panel-status" aria-live="polite">
+            {rendering && <CircleNotch className="spin" size={14} />}
+            {exportNote ?? (rendering ? 'Drawing' : '')}
+          </span>
           <button
             className={`panel-action ${engine === 'interactive' ? 'panel-action-active' : ''}`}
             type="button"
@@ -537,31 +545,25 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
             <DownloadSimple size={13} /> PNG
           </button>
           <button className="panel-action" type="button" onClick={copySvg} disabled={exportDisabled} title="Copy the diagram SVG markup to the clipboard">
-            <CopySimple size={13} /> Copy
+            <CopySimple size={13} /> Copy SVG
           </button>
           {embedPath && (
             <button className="panel-action" type="button" onClick={copyEmbedCode} disabled={exportDisabled} title="Copy an iframe snippet that embeds this diagram on any site">
               <Code size={13} /> Embed
             </button>
           )}
-          <span className="panel-status" aria-live="polite">
-            {rendering ? <CircleNotch className="spin" size={15} /> : <Graph size={15} />}
-            {exportNote ?? (rendering ? 'Drawing' : 'Live')}
-          </span>
         </div>
       </div>
 
       <div className="diagram-shell">
         <div
           ref={stageRef}
-          className={`diagram-scroll diagram-stage ${panning ? 'panning' : ''} ${spaceDown && !panning ? 'space-pan' : ''} ${message ? 'is-empty' : ''}`}
+          className={`diagram-scroll diagram-stage ${panning ? 'panning' : ''} ${message ? 'is-empty' : ''}`}
           style={{ height: stageHeight }}
           onPointerDown={startPan}
           onPointerMove={movePan}
           onPointerUp={endPan}
           onPointerCancel={endPan}
-          onMouseEnter={() => { stageHoverRef.current = true }}
-          onMouseLeave={() => { stageHoverRef.current = false }}
         >
           {message ? (
             <div className="diagram-empty">
@@ -580,6 +582,7 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
               onClick={handleDiagramClick}
             />
           )}
+          {!message && !natural && <p className="diagram-loading"><CircleNotch className="spin" size={16} /> Drawing the diagram…</p>}
         </div>
 
         {nodePop && (
@@ -605,7 +608,7 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
             >
               <Minus size={12} weight="bold" />
             </button>
-            <button type="button" className="zoom-level" onClick={fitView} title="Fit diagram">
+            <button type="button" className="zoom-level" onClick={fitView} title="Show the whole diagram">
               {zoomPct}%
             </button>
             <button
@@ -620,7 +623,7 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
               <Plus size={12} weight="bold" />
             </button>
             {!fitMode && (
-              <button type="button" onClick={fitView} title="Fit diagram" aria-label="Fit diagram">
+              <button type="button" onClick={fitView} title="Show the whole diagram" aria-label="Show the whole diagram">
                 <ArrowsInSimple size={12} weight="bold" />
               </button>
             )}

@@ -1,3 +1,4 @@
-JIRA is a tool developed for bug tracking, issue tracking, and project management and it provides one integrated solution for ticketing, tracking and notifications for both internal and external customers. 
+- `[A-Z]{2,}` is the project key: two or more capital letters.
+- `-\d+` is a hyphen and the issue number.
 
-This expression can be used to find or validate mentation of Jira issue ticket number.
+There are no anchors, so it finds keys anywhere in the text. With the `g` flag you get all of them.

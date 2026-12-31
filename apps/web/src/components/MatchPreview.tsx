@@ -1,4 +1,3 @@
-import { BracketsCurly } from '@phosphor-icons/react'
 import { type UIEvent, useRef } from 'react'
 
 type Match = {
@@ -63,12 +62,9 @@ export function MatchPreview({ pattern, flags, text, onChange, error, readOnly =
   return (
     <section className="panel match-panel" aria-labelledby="test-title">
       <div className="panel-heading compact-heading">
-        <div>
-          <span className="eyebrow">Test bench</span>
-          <h2 id="test-title">Sample text</h2>
-        </div>
+        <h2 id="test-title">Test text</h2>
         <span className="match-count" aria-live="polite">
-          <BracketsCurly size={14} /> {matches.length} {matches.length === 1 ? 'match' : 'matches'}
+          {matches.length} {matches.length === 1 ? 'match' : 'matches'}
         </span>
       </div>
 
@@ -83,6 +79,7 @@ export function MatchPreview({ pattern, flags, text, onChange, error, readOnly =
           placeholder="Paste text here to see matches…"
           spellCheck={false}
           readOnly={readOnly}
+          rows={Math.min(16, Math.max(5, text.split('\n').length + 1))}
           onScroll={syncHighlightScroll}
         />
       </div>

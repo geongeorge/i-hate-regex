@@ -9,6 +9,9 @@ const markdownModules = import.meta.glob<string>('../content/regex/*.md', {
 
 export const catalog = regexesJson as Array<CatalogEntry>
 
+/** In the order they first appear in regexes.json. */
+export const categories = [...new Set(catalog.map((entry) => entry.category))]
+
 export function getCatalogEntry(id: string) {
   return catalog.find((entry) => entry.id === id)
 }

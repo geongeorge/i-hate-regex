@@ -1,0 +1,79 @@
+{
+  "verdict": "Fits US-style numbers written in a few common ways. Don’t use it to reject numbers from other countries.",
+  "cases": [
+    {
+      "text": "786-307-3615",
+      "match": true,
+      "note": "Hyphens"
+    },
+    {
+      "text": "(786) 307-3615",
+      "match": true,
+      "note": "Brackets around the area code"
+    },
+    {
+      "text": "+919367788755",
+      "match": true,
+      "note": "Digits with a leading +"
+    },
+    {
+      "text": "123-4567",
+      "match": false,
+      "note": "No area code"
+    },
+    {
+      "text": "+982",
+      "match": false,
+      "note": "Too short"
+    }
+  ],
+  "failures": [
+    {
+      "text": "+1 (786) 307-3615",
+      "match": false,
+      "note": "The usual way to write a US number for people abroad"
+    },
+    {
+      "text": "+44 20 7946 0958",
+      "match": false,
+      "note": "A UK number. The groups aren’t 3-3-4"
+    },
+    {
+      "text": "(786 307-3615",
+      "match": true,
+      "note": "The bracket never closes"
+    },
+    {
+      "text": "000-000-0000",
+      "match": true,
+      "note": "Nobody has this number"
+    }
+  ],
+  "instead": {
+    "title": "Use libphonenumber, and store one format",
+    "body": "Every country has its own rules, and they change. [libphonenumber-js](https://www.npmjs.com/package/libphonenumber-js) keeps track of them. If you only need consistent storage, remove everything but the digits. To know that a number works, send it a code.",
+    "tests": [
+      {
+        "args": [
+          "(786) 307-3615",
+          "1"
+        ],
+        "returns": "+17863073615"
+      },
+      {
+        "args": [
+          "+44 20 7946 0958",
+          "1"
+        ],
+        "returns": "+442079460958"
+      },
+      {
+        "args": [
+          "+982",
+          "1"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

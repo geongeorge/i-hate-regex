@@ -1,0 +1,82 @@
+{
+  "verdict": "Finds the break. It can’t tell whether the hyphen belongs to the word.",
+  "cases": [
+    {
+      "text": "impor-\ntance",
+      "match": true,
+      "finds": "r-\nt",
+      "note": "A split word"
+    },
+    {
+      "text": "impor- tance",
+      "match": false,
+      "note": "No line break"
+    },
+    {
+      "text": "end -\nstart",
+      "match": false,
+      "note": "There is a space before the hyphen, so it’s a dash"
+    },
+    {
+      "text": "1990-\n1995",
+      "match": false,
+      "note": "Digits aren’t matched"
+    }
+  ],
+  "failures": [
+    {
+      "text": "well-\nknown",
+      "match": true,
+      "finds": "l-\nk",
+      "note": "This hyphen is part of the word. Removing it gives “wellknown”"
+    },
+    {
+      "text": "impor-\r\ntance",
+      "match": false,
+      "note": "Windows line endings have an extra character"
+    },
+    {
+      "text": "impor- \ntance",
+      "match": false,
+      "note": "A trailing space, which is common in text copied from PDFs"
+    },
+    {
+      "text": "vor-\nüber",
+      "match": false,
+      "note": "Only `a-z` letters are matched"
+    }
+  ],
+  "instead": {
+    "title": "Look the joined word up in a dictionary",
+    "body": "Join the halves if the result is a word you know, and keep the hyphen if it isn’t. A list of the words that appear elsewhere in the same document works well.",
+    "tests": [
+      {
+        "args": [
+          "impor-\ntance",
+          [
+            "importance"
+          ]
+        ],
+        "returns": "importance"
+      },
+      {
+        "args": [
+          "well-\nknown",
+          [
+            "importance"
+          ]
+        ],
+        "returns": "well-known"
+      },
+      {
+        "args": [
+          "impor- \r\ntance",
+          [
+            "importance"
+          ]
+        ],
+        "returns": "importance"
+      }
+    ]
+  }
+}
