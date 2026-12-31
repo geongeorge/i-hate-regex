@@ -1,4 +1,4 @@
-import { ArrowRight, Check, X } from '@phosphor-icons/react'
+import { ArrowRight, Check, PencilSimple, X } from '@phosphor-icons/react'
 import { Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 
@@ -8,25 +8,36 @@ const demos = [
     id: 'email',
     name: 'Email',
     text: 'hello@example.com',
-    parts: [['[^@ \\t\\r\\n]+', 'name'], ['@', 'at'], ['[^@ \\t\\r\\n]+', 'site'], ['\\.', 'dot'], ['[^@ \\t\\r\\n]+', 'ending']],
-  },
-  {
-    id: 'jira-ticket',
-    name: 'Ticket',
-    text: 'BUG-42',
-    parts: [['[A-Z]{2,}', '2 or more capitals'], ['-', 'dash'], ['\\d+', 'digits']],
+    parts: [
+      ['[^@ \\t\\r\\n]+', 'anything but @ or space'],
+      ['@', 'an @ sign'],
+      ['[^@ \\t\\r\\n]+', 'anything but @ or space'],
+      ['\\.', 'a dot'],
+      ['[^@ \\t\\r\\n]+', 'anything but @ or space'],
+    ],
   },
   {
     id: 'e164-phone',
     name: 'Phone',
     text: '+14155552671',
-    parts: [['^', 'start'], ['\\+', 'plus'], ['[1-9]', 'not zero'], ['\\d{1,14}', 'up to 14 digits'], ['$', 'end']],
+    parts: [
+      ['^', 'start of the text'],
+      ['\\+', 'a plus sign'],
+      ['[1-9]', 'one digit, not 0'],
+      ['\\d{1,14}', '1 to 14 more digits'],
+      ['$', 'end of the text'],
+    ],
   },
   {
-    id: 'mac-address',
-    name: 'MAC',
-    text: '01:02:03:04:ab:cd',
-    parts: [['^', 'start'], ['[a-fA-F0-9]{2}', 'a pair'], ['(:[a-fA-F0-9]{2}){5}', 'colon and a pair, 5 times'], ['$', 'end']],
+    id: 'url-slug',
+    name: 'URL slug',
+    text: 'my-first-post',
+    parts: [
+      ['^', 'start of the text'],
+      ['[a-z0-9]+', 'a word'],
+      ['(?:-[a-z0-9]+)*', 'more words, each after a -'],
+      ['$', 'end of the text'],
+    ],
   },
 ] satisfies Array<{ id: string; name: string; text: string; parts: Array<[string, string]> }>
 
@@ -47,14 +58,17 @@ export function PatternDemo() {
   const [selected, setSelected] = useState(0)
   const demo = demos[selected]
   const [text, setText] = useState(demo.text)
-  const [active, setActive] = useState<number | null>(null)
+  const [hovered, setHovered] = useState<number | null>(null)
   const overlay = useRef<HTMLDivElement>(null)
   const slices = splitByPart(demo.parts, text)
+  const matched = demo.parts.map((_, index) => slices?.find((slice) => slice.part === index)?.text ?? '')
+  // One part is always lit, so the link between text and pattern shows before anyone hovers.
+  const active = slices ? hovered ?? matched.findIndex(Boolean) : null
 
   function choose(index: number) {
     setSelected(index)
     setText(demos[index].text)
-    setActive(null)
+    setHovered(null)
   }
 
   return (
@@ -65,28 +79,26 @@ export function PatternDemo() {
         ))}
       </div>
 
-      <div className={`demo-input ${slices ? 'is-match' : 'is-miss'}`}>
+      <label className={`demo-input ${slices ? 'is-match' : 'is-miss'}`}>
+        <PencilSimple size={18} aria-hidden="true" />
         <div className="demo-text">
           <div ref={overlay} aria-hidden="true">
-            {slices
-              ? slices.map((slice, index) => slice.text && (
-                  <span key={index} className={slice.part === null ? '' : `part part-${slice.part} ${active === slice.part ? 'active' : ''}`}>{slice.text}</span>
-                ))
-              : text}
+            {slices ? slices.map((slice, index) => <span key={index} className={slice.part !== null && slice.part === active ? 'active' : ''}>{slice.text}</span>) : text}
           </div>
           <input value={text} onChange={(event) => setText(event.target.value)} onScroll={(event) => { overlay.current!.scrollLeft = event.currentTarget.scrollLeft }} maxLength={26} aria-label="Text to try" spellCheck={false} autoComplete="off" autoCapitalize="off" />
         </div>
         <span className="demo-result" role="status">
-          {slices ? <Check size={15} weight="bold" /> : <X size={15} weight="bold" />}
+          {slices ? <Check size={16} weight="bold" /> : <X size={16} weight="bold" />}
           {slices ? 'Match' : 'No match'}
         </span>
-      </div>
+      </label>
 
-      <ol className="demo-parts" onMouseLeave={() => setActive(null)}>
-        {demo.parts.map(([source, label], index) => (
-          <li key={index} className={`part part-${index} ${active === index ? 'active' : ''} ${slices ? '' : 'off'}`} onMouseEnter={() => setActive(index)}>
+      <ol className="demo-parts" onMouseLeave={() => setHovered(null)}>
+        {demo.parts.map(([source, meaning], index) => (
+          <li key={index} className={active === index ? 'active' : ''} onMouseEnter={() => setHovered(index)} onClick={() => setHovered(index)}>
+            <span className="demo-matched">{matched[index]}</span>
             <code>{source}</code>
-            <span>{label}</span>
+            <span>{meaning}</span>
           </li>
         ))}
       </ol>
