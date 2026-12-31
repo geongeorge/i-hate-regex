@@ -1,3 +1,4 @@
+import { Check, X } from '@phosphor-icons/react'
 import ReactMarkdown from 'react-markdown'
 import { CopyButton } from './CopyButton'
 import type { PatternClaim } from '~/types/regex'
@@ -8,26 +9,27 @@ function showText(text: string) {
   return text.replace(/\r/g, '␍').replace(/\n/g, '␊\n').replace(/\t/g, '⇥').replace(/^ +| +$/g, (spaces) => '␣'.repeat(spaces.length))
 }
 
-function ClaimTable({ claims, caption, className = '' }: { claims: Array<PatternClaim>; caption: string; className?: string }) {
+function ClaimList({ claims, wrong = false }: { claims: Array<PatternClaim>; wrong?: boolean }) {
+  // In the "goes wrong" list, a match is the problem, so it doesn't get a tick.
+  const labels = wrong ? { match: 'Gets through', miss: 'Missed' } : { match: 'Matches', miss: 'No match' }
   return (
-    <table className={`claim-table ${className}`}>
-      <caption className="sr-only">{caption}</caption>
-      <thead>
-        <tr><th scope="col">Text</th><th scope="col">Result</th><th scope="col">Why</th></tr>
-      </thead>
-      <tbody>
-        {claims.map((claim) => (
-          <tr key={claim.text}>
-            <td><code>{showText(claim.text)}</code></td>
-            <td className={claim.match ? 'claim-match' : 'claim-miss'}>
-              {claim.match ? 'Match' : 'No match'}
-              {claim.finds && <span>Finds <code>{showText(claim.finds)}</code></span>}
-            </td>
-            <td><InlineMarkdown>{claim.note}</InlineMarkdown></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ul className={`claim-list ${wrong ? 'claim-list-wrong' : ''}`}>
+      {claims.map((claim) => (
+        <li key={claim.text}>
+          <div>
+            <code className="claim-text">{showText(claim.text)}</code>
+            <p>
+              <InlineMarkdown>{claim.note}</InlineMarkdown>
+              {claim.finds && claim.finds.length < claim.text.length && <> <span className="claim-finds">Finds only <code>{showText(claim.finds)}</code></span></>}
+            </p>
+          </div>
+          <span className={`claim-result ${claim.match ? 'claim-match' : 'claim-miss'}`}>
+            {claim.match && !wrong ? <Check size={14} weight="bold" /> : <X size={14} weight="bold" />}
+            {claim.match ? labels.match : labels.miss}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -45,17 +47,19 @@ export function PatternDetail({ cases, failures, instead }: Props) {
   return (
     <>
       <section className="detail-section" id="edge-cases">
-        <h2>Edge cases</h2>
-        <ClaimTable claims={cases} caption="Edge cases" />
+        <h2>Tricky examples</h2>
+        <ClaimList claims={cases} />
       </section>
 
       <section className="detail-section" id="known-failures">
         <h2>Where it goes wrong</h2>
-        <ClaimTable claims={failures} caption="Known failures" className="failure-table" />
+        <p>Every pattern has blind spots. Here’s what to watch for with this one.</p>
+        <ClaimList claims={failures} wrong />
       </section>
 
       <section className="detail-section" id="instead">
-        <h2>{instead.title}</h2>
+        <h2>What to do instead</h2>
+        <h3>{instead.title}</h3>
         <p><InlineMarkdown>{instead.body}</InlineMarkdown></p>
         <div className="code-block">
           <div className="code-block-bar"><span>JavaScript</span><CopyButton text={instead.code} label="Copy code" /></div>

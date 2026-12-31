@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { ArrowsInSimple, CircleNotch, Code, CopySimple, DownloadSimple, Graph, Lightning, Minus, Plus } from '@phosphor-icons/react'
+import { ArrowsInSimple, CaretDown, CircleNotch, Graph, Minus, Plus } from '@phosphor-icons/react'
 import { tokenizeRegex, type RegexToken } from '~/lib/regex-explain'
 
 export type SourceRange = { start: number; end: number }
@@ -517,36 +517,36 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
   return (
     <section className="panel diagram-panel" aria-labelledby="diagram-title">
       <div className="panel-heading">
-        <h2 id="diagram-title">Diagram</h2>
+        <h2 id="diagram-title">See it as a picture</h2>
         <div className="panel-tools">
           <span className="panel-status" aria-live="polite">
             {rendering && <CircleNotch className="spin" size={14} />}
             {exportNote ?? (rendering ? 'Drawing' : '')}
           </span>
-          <button
-            className={`panel-action ${engine === 'interactive' ? 'panel-action-active' : ''}`}
-            type="button"
-            onClick={() => switchEngine(engine === 'interactive' ? 'classic' : 'interactive')}
-            title={engine === 'interactive' ? 'Interactive diagram — hover the diagram or the expression to cross-highlight. Click for the classic renderer.' : 'Classic renderer on — click to return to the interactive diagram'}
+          <details
+            className="menu"
+            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape') return
+              event.currentTarget.open = false
+              event.currentTarget.querySelector('summary')?.focus()
+            }}
+            onClick={(event) => { if ((event.target as Element).closest('button')) event.currentTarget.open = false }}
           >
-            <Lightning size={13} weight={engine === 'interactive' ? 'fill' : 'regular'} /> {engine === 'interactive' ? 'Interactive' : 'Classic'}
-          </button>
-          <button className="panel-action" type="button" onClick={downloadSvg} disabled={exportDisabled} title="Download the diagram as an SVG file in the current theme (⌥-click for a transparent background)">
-            <DownloadSimple size={13} /> SVG
-          </button>
-          <button className="panel-action" type="button" onClick={downloadPng} disabled={exportDisabled} title="Download the diagram as a PNG image in the current theme (⌥-click for a transparent background)">
-            <DownloadSimple size={13} /> PNG
-          </button>
-          <button className="panel-action" type="button" onClick={copySvg} disabled={exportDisabled} title="Copy the diagram SVG markup to the clipboard">
-            <CopySimple size={13} /> Copy SVG
-          </button>
-          {embedPath && (
-            <button className="panel-action" type="button" onClick={copyEmbedCode} disabled={exportDisabled} title="Copy an iframe snippet that embeds this diagram on any site">
-              <Code size={13} /> Embed
-            </button>
-          )}
+            <summary>Save or share <CaretDown size={13} weight="bold" /></summary>
+            <div className="menu-items">
+              <button type="button" onClick={downloadPng} disabled={exportDisabled} title="Hold ⌥ or Alt for a transparent background">Download PNG</button>
+              <button type="button" onClick={downloadSvg} disabled={exportDisabled} title="Hold ⌥ or Alt for a transparent background">Download SVG</button>
+              <button type="button" onClick={copySvg} disabled={exportDisabled}>Copy SVG</button>
+              {embedPath && <button type="button" onClick={copyEmbedCode} disabled={exportDisabled}>Copy embed code</button>}
+              <button type="button" className="menu-separate" onClick={() => switchEngine(engine === 'interactive' ? 'classic' : 'interactive')}>
+                {engine === 'interactive' ? 'Use the classic drawing' : 'Use the interactive drawing'}
+              </button>
+            </div>
+          </details>
         </div>
       </div>
+      <p className="panel-hint">Follow the line from left to right. Loops mean “repeat”.</p>
 
       <div className="diagram-shell">
         <div

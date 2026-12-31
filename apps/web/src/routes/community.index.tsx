@@ -22,7 +22,7 @@ function Community() {
     <main className="page">
       <header className="page-intro">
         <h1>Community patterns</h1>
-        <p>Shared by other people. Open one to test it or make your own copy.</p>
+        <p>Made and shared by people like you. Open one to try it, or make it your own.</p>
       </header>
 
       {documents.length ? (

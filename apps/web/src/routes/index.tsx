@@ -40,13 +40,17 @@ function Home() {
   return (
     <main className="page">
       <header className="home-intro">
-        <h1>Regex patterns, explained and tested</h1>
-        <p>See what each one matches, where it goes wrong, and when to use something else.</p>
-        <label className="catalog-search">
-          <MagnifyingGlass size={18} />
-          <span className="sr-only">Search patterns</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${catalog.length} patterns`} />
-        </label>
+        <div>
+          <h1>Hate regex? Take it easy.</h1>
+          <p>Find a pattern that works, see what every part of it does, and learn when you don’t need one at all.</p>
+          <label className="catalog-search">
+            <MagnifyingGlass size={20} />
+            <span className="sr-only">What do you want to match?</span>
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try “email” or “date”" />
+          </label>
+          <p className="home-help">New to regex? <Link to="/cheatsheet">Start with the basics</Link></p>
+        </div>
+        <img src="/android-chrome-512x512.png" alt="" width="220" height="220" />
       </header>
 
       {categories.map((category) => {
@@ -55,13 +59,12 @@ function Home() {
         return (
           <section key={category} className="pattern-group">
             <h2>{category}</h2>
-            <ul className="pattern-list">
+            <ul className="pattern-grid">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <Link to="/expr/$id" params={{ id: entry.id }} className="pattern-row">
-                    <span className="pattern-name">{entry.title}</span>
-                    <span className="pattern-description">{entry.description}</span>
-                    <code>{entry.regex}</code>
+                  <Link to="/expr/$id" params={{ id: entry.id }} className="pattern-card">
+                    <h3>{entry.title}</h3>
+                    <p>{entry.description}</p>
                   </Link>
                 </li>
               ))}
@@ -72,8 +75,8 @@ function Home() {
 
       {!results.length && (
         <div className="empty-state">
-          <h2>No patterns match “{query}”</h2>
-          <p>Try a shorter word, or write your own.</p>
+          <h2>Nothing for “{query}” yet</h2>
+          <p>Try a shorter word, or make your own in the playground.</p>
           <Link to="/playground" className="button primary-button">Open playground</Link>
         </div>
       )}

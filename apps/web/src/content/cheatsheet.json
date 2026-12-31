@@ -1,170 +1,179 @@
 [
-    {
+  {
+    "title": "Finding exact text",
+    "intro": "The simplest pattern is just the text you’re looking for.",
+    "items": [
+      {
         "regex": "/hello/",
-        "usage": "looks for the string between the forward slashes (case-sensitive)"
-    },
-    {
+        "usage": "Finds the word hello. Capital letters count.",
+        "example": "hello, Hello"
+      },
+      {
         "regex": "/hello/i",
-        "usage": "looks for the string between the forward slashes (case-insensitive)"
-    },
-    {
+        "usage": "Add i after the last slash to ignore capital letters.",
+        "example": "Hello"
+      },
+      {
         "regex": "/hello/g",
-        "usage": "looks for multiple occurrences of string between the forward slashes"
-    },
-    {
-        "regex": "/h.llo/",
-        "usage": "the '.' matches any one character other than a new line character... matches 'hello', 'hallo' but not 'h<br>llo'"
-    },
-    {
-        "regex": "/h.*llo/",
-        "usage": "\".*\" matches any characters, zero or more of them... matches \"hello\", \"heeeeeello\", \"hllo\", \"hwarwareallo\""
-    },
-
-
-
-    {
-        "regex": "/\\d/",
-        "usage": "matches any digit"
-    },
-    {
-        "regex": "/\\D/",
-        "usage": "matches any non-digit"
-    },
-    {
-        "regex": "/\\w/",
-        "usage": "matches any word character (a-z, A-Z, 0-9, _)"
-    },
-    {
-        "regex": "/\\W/",
-        "usage": "matches any non-word character"
-    },
-    {
-        "regex": "/\\s/",
-        "usage": "matches any white space character (\\r (carriage return),\\n (new line), \\t (tab), \\f (form feed))"
-    },
-    {
-        "regex": "/\\S/",
-        "usage": "matches any non-white space character"
-    },
-
-
-    {
-        "regex": "/[abcd]/",
-        "usage": "matches any character in square brackets"
-    },
-    {
-        "regex": "/[ch]at/",
-        "usage": "matches cat or hat"
-    },
-    {
-        "regex": "/[^abcd]/",
-        "usage": "matches anything except the characters in square brackets"
-    },
-
-
-
-    {
-        "regex": "/[a-z]/",
-        "usage": "matches all lowercase letters (a to z)"
-    },
-    {
-        "regex": "/[A-Z]/",
-        "usage": "matches all uppercase letters (A to Z)"
-    },
-    {
-        "regex": "/[0-9]/",
-        "usage": "matches all digits"
-    },
-    {
-        "regex": "/[a-zA-Z]/",
-        "usage": "matches all lowercase and uppercase letters"
-    },
-    {
-        "regex": "/[^a-zA-Z]/",
-        "usage": "matches non-letters"
-    },
-    {
-        "regex": "/[a-zA-Z0-9]/",
-        "usage": "matches all lowercase, uppercase letters and numbers"
-    },
-
-
-    
-    {
-        "regex": "/(hello){4}/",
-        "usage": "matches \"hellohellohellohello\""
-    },
-    {
-        "regex": "/hello{3}/",
-        "usage": "matches \"hellooo\" and \"helloooo\" but not \"helloo\""
-    },
-    {
-        "regex": "/(hello){1,3}/",
-        "usage": "matches \"hello\" that occur between 1 and 3 times (inclusive)"
-    },
-    {
-        "regex": "/(hello){3,}/",
-        "usage": "matches \"hello\" that occur atleast 3 times"
-    },
-
-
-
-
-
-    {
-        "regex": "/ab*c/",
-        "usage": "matches zero or more repetitions of \"b\" (matches \"abc\", \"abbbbc\", \"ac\")"
-    },
-    {
-        "regex": "/ab+c/",
-        "usage": "matches one or more repetitions of \"b\" (matches \"abc\", \"abbbbc\", but not \"ac\")"
-    },
-    {
-        "regex": "/^/",
-        "usage": "matches beginning of a line"
-    },
-    {
-        "regex": "/$/",
-        "usage": "matches end of a line"
-    },
-
-
-
-
-
-    {
-        "regex": "/(hard)?work/",
-        "usage": "matches \"work\" or \"hardwork\""
-    },
-    {
-        "regex": "/(?:hard)?work/",
-        "usage": "matches \"work\" or \"hardwork\" but is a non-capturing group"
-    },
-
-
-
-
-    {
-        "regex": "/i am a (cat|dog|whale) person/",
-        "usage": "matches \"i am a cat person\", \"i am a dog person\" and \"i am a whale person\""
-    },
-    
-
-
-    {
-        "regex": "/z(?=a)/",
-        "usage": "positive lookahead... matches the \"z\" before the \"a\" in pizza but not the first \"z\""
-    },
-    {
-        "regex": "/z(?!a)/",
-        "usage": "negative lookahead... matches the first \"z\" but not the \"z\" before the \"a\""
-    },
-    {
-        "regex": "/(?<=[aeiou])\\w/",
-        "usage": "positive lookbehind... matches any word character that is preceded by a vowel"
-    },
-    {
-        "regex": "/(?<![aeiou])\\w/",
-        "usage": "negative lookbehind... matches any word character that is not preceded by a vowel"
-    }
+        "usage": "Add g to find every match, not just the first.",
+        "example": "hello hello"
+      }
+    ]
+  },
+  {
+    "title": "Any one of these",
+    "intro": "Square brackets match one character from a list.",
+    "items": [
+      {
+        "regex": "/[ch]at/g",
+        "usage": "Either letter, c or h, then at.",
+        "example": "cat hat bat"
+      },
+      {
+        "regex": "/[a-z]/g",
+        "usage": "A dash makes a range. This is any lowercase letter.",
+        "example": "aB3"
+      },
+      {
+        "regex": "/[^a-z]/g",
+        "usage": "A ^ at the start means “not”. This is anything but a lowercase letter.",
+        "example": "aB3"
+      },
+      {
+        "regex": "/cat|dog/g",
+        "usage": "A | means “or”.",
+        "example": "cat dog fish"
+      }
+    ]
+  },
+  {
+    "title": "Shortcuts",
+    "intro": "Common groups of characters have short names.",
+    "items": [
+      {
+        "regex": "/\\d/g",
+        "usage": "Any digit.",
+        "example": "Room 42"
+      },
+      {
+        "regex": "/\\w/g",
+        "usage": "Any letter, digit or underscore.",
+        "example": "a_1 !"
+      },
+      {
+        "regex": "/\\s/g",
+        "usage": "Any space, tab or line break.",
+        "example": "one two"
+      },
+      {
+        "regex": "/h.t/g",
+        "usage": "A dot is any single character except a line break.",
+        "example": "hat hot h!t"
+      },
+      {
+        "regex": "/3\\.5/g",
+        "usage": "To match a real dot, put a backslash in front of it.",
+        "example": "3.5 385"
+      }
+    ]
+  },
+  {
+    "title": "How many",
+    "intro": "These go after a character and say how often it can appear.",
+    "items": [
+      {
+        "regex": "/ab*c/g",
+        "usage": "* means zero or more.",
+        "example": "ac abc abbbc"
+      },
+      {
+        "regex": "/ab+c/g",
+        "usage": "+ means one or more.",
+        "example": "ac abc abbbc"
+      },
+      {
+        "regex": "/colou?r/g",
+        "usage": "? means it’s optional.",
+        "example": "color colour"
+      },
+      {
+        "regex": "/\\d{4}/g",
+        "usage": "{4} means exactly four.",
+        "example": "In 2024"
+      },
+      {
+        "regex": "/\\b\\d{2,3}\\b/g",
+        "usage": "{2,3} means two or three.",
+        "example": "1 22 333 4444"
+      }
+    ]
+  },
+  {
+    "title": "Where it is",
+    "intro": "These match a position, not a character.",
+    "items": [
+      {
+        "regex": "/^cat/",
+        "usage": "^ is the start of the text.",
+        "example": "cat and cat"
+      },
+      {
+        "regex": "/cat$/",
+        "usage": "$ is the end of the text.",
+        "example": "cat and cat"
+      },
+      {
+        "regex": "/\\bcat\\b/g",
+        "usage": "\\b is the edge of a word.",
+        "example": "cat catalog"
+      }
+    ]
+  },
+  {
+    "title": "Groups",
+    "intro": "Round brackets keep things together.",
+    "items": [
+      {
+        "regex": "/(ha)+/g",
+        "usage": "Repeat the whole group.",
+        "example": "haha ha"
+      },
+      {
+        "regex": "/(\\d+)px/",
+        "usage": "Remember what’s inside, so your code can use it. Here that’s 16.",
+        "example": "16px"
+      },
+      {
+        "regex": "/(?:hard)?work/g",
+        "usage": "Start with ?: if you only want to group, not remember.",
+        "example": "work hardwork"
+      }
+    ]
+  },
+  {
+    "title": "Looking ahead and behind",
+    "intro": "Check what’s next to a match without including it.",
+    "items": [
+      {
+        "regex": "/z(?=a)/g",
+        "usage": "A z that is followed by a.",
+        "example": "pizza"
+      },
+      {
+        "regex": "/z(?!a)/g",
+        "usage": "A z that is not followed by a.",
+        "example": "pizza"
+      },
+      {
+        "regex": "/(?<=\\$)\\d+/g",
+        "usage": "Digits that come after a dollar sign.",
+        "example": "$20 or 30"
+      },
+      {
+        "regex": "/(?<!\\$)\\b\\d+/g",
+        "usage": "Digits that don’t.",
+        "example": "$20 or 30"
+      }
+    ]
+  }
 ]

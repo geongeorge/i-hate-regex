@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
-  Cloud,
+  ArrowLeft,
   CloudArrowUp,
   Copy,
   FloppyDisk,
@@ -27,10 +27,10 @@ import type { RegexDraft } from '~/types/regex'
 const draftStorageKey = 'ihateregex:pending-draft'
 
 const flagOptions = [
-  { value: 'g', label: 'global' },
+  { value: 'g', label: 'find all' },
   { value: 'i', label: 'ignore case' },
-  { value: 'm', label: 'multiline' },
-  { value: 's', label: 'dot all' },
+  { value: 'm', label: 'line by line' },
+  { value: 's', label: 'dot matches new lines' },
   { value: 'u', label: 'unicode' },
   { value: 'y', label: 'sticky' },
 ]
@@ -47,8 +47,6 @@ type Props = {
   intro?: ReactNode
   /** Shown below the diagram. */
   children?: ReactNode
-  /** Shown below the notes. */
-  aside?: ReactNode
 }
 
 export function RegexWorkbench({
@@ -61,10 +59,9 @@ export function RegexWorkbench({
   embedPath,
   intro,
   children,
-  aside,
 }: Props) {
   const navigate = useNavigate()
-  const { data: session, isPending: sessionPending } = authClient.useSession()
+  const { data: session } = authClient.useSession()
   const [draft, setDraft] = useState(initialDraft)
   const [savedDraft, setSavedDraft] = useState(initialDraft)
   const [saving, setSaving] = useState(false)
@@ -107,10 +104,12 @@ export function RegexWorkbench({
   const isDirty = JSON.stringify(draft) !== JSON.stringify(savedDraft)
 
   function patchDraft(patch: Partial<RegexDraft>) {
-    if (mode !== 'editable' && !remixing) {
+    // Trying out your own text isn't an edit, so the page stays as it is.
+    const onlyTesting = Object.keys(patch).every((key) => key === 'testText')
+    if (readOnly && !onlyTesting) {
       setRemixing(true)
       setNotice('Editing your own copy')
-    } else {
+    } else if (!readOnly) {
       setNotice(null)
     }
     setDraft((current) => ({ ...current, ...patch }))
@@ -224,8 +223,106 @@ export function RegexWorkbench({
           ? isPublic ? 'Published to the community' : 'Private'
           : null
 
+  const isGuide = mode === 'library'
+
+  const expressionPanel = (
+    <section className={`panel expression-panel ${regexError ? 'has-error' : ''}`}>
+      <div className="panel-heading">
+        <h2>{isGuide ? 'The pattern' : 'Your pattern'}</h2>
+        <div className="panel-tools">
+          <CopyButton text={draft.pattern} label="Copy" title="Copy the pattern on its own" />
+          <CopyButton text={`/${draft.pattern}/${draft.flags}`} label="Copy with flags" title="Copy as a JavaScript regex literal" />
+        </div>
+      </div>
+
+      <div className="expression-input-row">
+        <span className="regex-slash">/</span>
+        <label htmlFor="regex-pattern" className="sr-only">Regular expression</label>
+        <ExpressionEditor
+          id="regex-pattern"
+          value={draft.pattern}
+          flags={draft.flags}
+          invalid={Boolean(regexError)}
+          onChange={(pattern) => patchDraft({ pattern })}
+          externalRange={diagramHover}
+          onTokenHover={setExprHover}
+          selectionRequest={selectionRequest}
+        />
+        <span className="regex-slash">/</span>
+        <span className="inline-flags">{draft.flags}</span>
+      </div>
+
+      {isGuide && <p className="panel-hint">Point at any part to see what it does.</p>}
+
+      {!readOnly && <div className="flag-row" aria-label="Regular expression flags">
+        {flagOptions.map((flag) => {
+          const selected = draft.flags.includes(flag.value)
+          return (
+            <button
+              key={flag.value}
+              className={`flag-chip ${selected ? 'selected' : ''}`}
+              type="button"
+              onClick={() => toggleFlag(flag.value)}
+              aria-pressed={selected}
+              aria-label={`${flag.label} flag`}
+            >
+              <code>{flag.value}</code> {flag.label}
+            </button>
+          )
+        })}
+      </div>}
+      {regexError && <p className="field-error">{regexError}</p>}
+    </section>
+  )
+
+  const testPanel = (
+    <MatchPreview
+      title={isGuide ? 'Try it yourself' : 'Your text'}
+      pattern={draft.pattern}
+      flags={draft.flags}
+      text={draft.testText}
+      onChange={(testText) => patchDraft({ testText })}
+      error={regexError}
+    />
+  )
+
+  const diagramPanel = (
+    <RegexDiagram
+      pattern={draft.pattern}
+      flags={draft.flags}
+      error={regexError}
+      embedPath={embedPath}
+      hoverRange={exprHover}
+      onNodeHover={setDiagramHover}
+      onNodeSelect={(range) => setSelectionRequest({ ...range, at: Date.now() })}
+    />
+  )
+
+  const notesPanel = (
+    <section className="panel notes-panel">
+      <div className="panel-heading notes-heading">
+        <h2>{mode === 'library' ? 'How it works' : 'Notes'}</h2>
+        {!readOnly && <div className="segmented-control" role="tablist" aria-label="Notes mode">
+          <button type="button" className={notesMode === 'write' ? 'active' : ''} onClick={() => setNotesMode('write')} role="tab" aria-selected={notesMode === 'write'}>Write</button>
+          <button type="button" className={notesMode === 'preview' ? 'active' : ''} onClick={() => setNotesMode('preview')} role="tab" aria-selected={notesMode === 'preview'}>Preview</button>
+        </div>}
+      </div>
+
+      {notesMode === 'write' ? (
+        <textarea className="notes-editor" aria-label="Notes" value={draft.notes} onChange={(event) => patchDraft({ notes: event.target.value })} placeholder="What does this pattern do? Leave a note for later." spellCheck />
+      ) : (
+        <article className="markdown-preview">
+          {draft.notes ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{draft.notes}</ReactMarkdown> : <p className="empty-note">No notes were added for this expression.</p>}
+        </article>
+      )}
+
+      {notesMode === 'write' && <div className="notes-footer">You can use Markdown.</div>}
+    </section>
+  )
+
   return (
-    <main className={`workbench-shell ${readOnly ? 'readonly-workbench' : ''}`}>
+    <main className={`workbench-shell ${isGuide ? 'guide' : ''} ${readOnly ? 'readonly-workbench' : ''}`}>
+      {isGuide && <Link to="/" className="back-link"><ArrowLeft size={16} weight="bold" /> All patterns</Link>}
       <header className="workbench-header">
         <div className="title-field-wrap">
           {readOnly ? (
@@ -251,13 +348,12 @@ export function RegexWorkbench({
             <>
               {notice && <span className="save-state" role="status">{notice}</span>}
               {mode === 'public' && <button className="button ghost-button" type="button" onClick={copyPublicLink}><Copy size={16} /> Copy link</button>}
-              <button className="button primary-button" type="button" onClick={remix}><PencilLine size={16} /> Edit in playground</button>
+              <button className="button ghost-button" type="button" onClick={remix}><PencilLine size={16} /> Change this pattern</button>
             </>
           ) : (
             <>
               <span className={`save-state ${isDirty ? 'dirty' : ''}`} role="status" aria-live="polite">
-                {isDirty ? <PencilLine size={14} /> : <Cloud size={14} />}
-                {notice ?? (isDirty ? 'Unsaved changes' : ownDocumentId ? 'Saved' : sessionPending ? 'Checking session' : session?.user ? 'Private draft' : 'Sign in to save')}
+                {notice ?? (isDirty ? 'Unsaved changes' : ownDocumentId ? 'Saved' : '')}
               </span>
               <button className="button ghost-button" type="button" onClick={shareSnapshot} disabled={Boolean(regexError) || sharing} title="Copy a read-only link to this regex — no account needed">
                 <Copy size={16} /> {sharing ? 'Creating link…' : 'Share link'}
@@ -278,98 +374,31 @@ export function RegexWorkbench({
                 disabled={Boolean(regexError) || saving || (!isDirty && Boolean(ownDocumentId))}
               >
                 {saving ? <CloudArrowUp className="spin" size={16} /> : <FloppyDisk size={16} />}
-                {saving ? 'Saving…' : ownDocumentId ? 'Save' : session?.user ? 'Save privately' : 'Sign in to save'}
+                {saving ? 'Saving…' : ownDocumentId ? 'Save' : session?.user ? 'Save privately' : 'Log in to save'}
               </button>
             </>
           )}
         </div>
       </header>
 
-      <div className="workbench-grid">
-        <div className="workbench-primary">
-          <section className={`panel expression-panel ${regexError ? 'has-error' : ''}`}>
-            <div className="panel-heading compact-heading">
-              <h2>Expression</h2>
-              <div className="panel-tools">
-                <CopyButton text={draft.pattern} label="Copy" title="Copy the pattern on its own" />
-                <CopyButton text={`/${draft.pattern}/${draft.flags}`} label="Copy with flags" title="Copy as a JavaScript regex literal" />
-              </div>
-            </div>
-
-            <div className="expression-input-row">
-              <span className="regex-slash">/</span>
-              <label htmlFor="regex-pattern" className="sr-only">Regular expression</label>
-              <ExpressionEditor
-                id="regex-pattern"
-                value={draft.pattern}
-                flags={draft.flags}
-                invalid={Boolean(regexError)}
-                onChange={(pattern) => patchDraft({ pattern })}
-                externalRange={diagramHover}
-                onTokenHover={setExprHover}
-                selectionRequest={selectionRequest}
-              />
-              <span className="regex-slash">/</span>
-              <span className="inline-flags">{draft.flags}</span>
-            </div>
-
-            <div className="flag-row" aria-label="Regular expression flags">
-              {flagOptions.map((flag) => {
-                const selected = draft.flags.includes(flag.value)
-                return (
-                  <button
-                    key={flag.value}
-                    className={`flag-chip ${selected ? 'selected' : ''}`}
-                    type="button"
-                    onClick={() => toggleFlag(flag.value)}
-                    aria-pressed={selected}
-                    aria-label={`${flag.label} flag`}
-                  >
-                    <code>{flag.value}</code> {flag.label}
-                  </button>
-                )
-              })}
-            </div>
-            {regexError && <p className="field-error">{regexError}</p>}
-          </section>
-
-          <MatchPreview pattern={draft.pattern} flags={draft.flags} text={draft.testText} onChange={(testText) => patchDraft({ testText })} error={regexError} />
-          <RegexDiagram
-            pattern={draft.pattern}
-            flags={draft.flags}
-            error={regexError}
-            embedPath={embedPath}
-            hoverRange={exprHover}
-            onNodeHover={setDiagramHover}
-            onNodeSelect={(range) => setSelectionRequest({ ...range, at: Date.now() })}
-          />
+      {isGuide ? (
+        <div className="guide-body">
+          {expressionPanel}
+          {testPanel}
+          {notesPanel}
+          {diagramPanel}
+          {children}
         </div>
-
-        <aside className="workbench-aside">
-        <section className="panel notes-panel">
-          <div className="panel-heading notes-heading">
-            <h2>{mode === 'library' ? 'How it works' : 'Notes'}</h2>
-            {!readOnly && <div className="segmented-control" role="tablist" aria-label="Notes mode">
-              <button type="button" className={notesMode === 'write' ? 'active' : ''} onClick={() => setNotesMode('write')} role="tab" aria-selected={notesMode === 'write'}>Write</button>
-              <button type="button" className={notesMode === 'preview' ? 'active' : ''} onClick={() => setNotesMode('preview')} role="tab" aria-selected={notesMode === 'preview'}>Preview</button>
-            </div>}
+      ) : (
+        <div className="workbench-grid">
+          <div className="workbench-primary">
+            {expressionPanel}
+            {testPanel}
+            {diagramPanel}
           </div>
-
-          {notesMode === 'write' ? (
-            <textarea className="notes-editor" aria-label="Notes" value={draft.notes} onChange={(event) => patchDraft({ notes: event.target.value })} placeholder={'## What it matches\n\nExplain the expression, edge cases, and examples…'} spellCheck />
-          ) : (
-            <article className="markdown-preview">
-              {draft.notes ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{draft.notes}</ReactMarkdown> : <p className="empty-note">No notes were added for this expression.</p>}
-            </article>
-          )}
-
-          {notesMode === 'write' && <div className="notes-footer">You can use Markdown.</div>}
-        </section>
-        {aside}
-        </aside>
-
-        {children && <div className="workbench-details">{children}</div>}
-      </div>
+          <aside className="workbench-aside">{notesPanel}</aside>
+        </div>
+      )}
     </main>
   )
 }

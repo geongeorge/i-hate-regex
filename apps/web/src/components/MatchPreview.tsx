@@ -5,7 +5,7 @@ type Match = {
   text: string
 }
 
-function findMatches(pattern: string, flags: string, text: string): Array<Match> {
+export function findMatches(pattern: string, flags: string, text: string): Array<Match> {
   if (!pattern || !text) return []
 
   try {
@@ -19,7 +19,7 @@ function findMatches(pattern: string, flags: string, text: string): Array<Match>
   }
 }
 
-function HighlightedText({ text, matches }: { text: string; matches: Array<Match> }) {
+export function HighlightedText({ text, matches }: { text: string; matches: Array<Match> }) {
   if (!matches.length) return <>{text}</>
 
   const parts: Array<React.ReactNode> = []
@@ -40,6 +40,7 @@ function HighlightedText({ text, matches }: { text: string; matches: Array<Match
 }
 
 type Props = {
+  title: string
   pattern: string
   flags: string
   text: string
@@ -48,7 +49,7 @@ type Props = {
   readOnly?: boolean
 }
 
-export function MatchPreview({ pattern, flags, text, onChange, error, readOnly = false }: Props) {
+export function MatchPreview({ title, pattern, flags, text, onChange, error, readOnly = false }: Props) {
   const matches = error ? [] : findMatches(pattern, flags, text)
   const highlightsRef = useRef<HTMLDivElement>(null)
 
@@ -61,12 +62,14 @@ export function MatchPreview({ pattern, flags, text, onChange, error, readOnly =
 
   return (
     <section className="panel match-panel" aria-labelledby="test-title">
-      <div className="panel-heading compact-heading">
-        <h2 id="test-title">Test text</h2>
+      <div className="panel-heading">
+        <h2 id="test-title">{title}</h2>
         <span className="match-count" aria-live="polite">
           {matches.length} {matches.length === 1 ? 'match' : 'matches'}
         </span>
       </div>
+
+      <p className="panel-hint">Type or paste anything. Matches light up as you go.</p>
 
       <div className="match-editor">
         <div ref={highlightsRef} className="match-highlights" aria-hidden="true">
@@ -76,7 +79,7 @@ export function MatchPreview({ pattern, flags, text, onChange, error, readOnly =
           aria-label="Text to test against the regular expression"
           value={text}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Paste text here to see matches…"
+          placeholder="Type something here"
           spellCheck={false}
           readOnly={readOnly}
           rows={Math.min(16, Math.max(5, text.split('\n').length + 1))}
