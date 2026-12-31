@@ -107,10 +107,12 @@ export function RegexWorkbench({
   const isDirty = JSON.stringify(draft) !== JSON.stringify(savedDraft)
 
   function patchDraft(patch: Partial<RegexDraft>) {
-    if (mode !== 'editable' && !remixing) {
+    // Trying out your own text isn't an edit, so the page stays as it is.
+    const onlyTesting = Object.keys(patch).every((key) => key === 'testText')
+    if (readOnly && !onlyTesting) {
       setRemixing(true)
       setNotice('Editing your own copy')
-    } else {
+    } else if (!readOnly) {
       setNotice(null)
     }
     setDraft((current) => ({ ...current, ...patch }))

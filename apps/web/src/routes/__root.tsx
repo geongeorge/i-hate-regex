@@ -58,6 +58,7 @@ function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link to="/" className="brand" aria-label="iHateRegex home">
+          <img src="/apple-touch-icon.png" alt="" width="26" height="26" />
           <span>i<span className="brand-hate">Hate</span>Regex</span>
         </Link>
 
