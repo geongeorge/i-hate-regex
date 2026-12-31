@@ -20,6 +20,8 @@ export type CatalogEntry = {
   title: string
   tagline: string
   category: string
+  /** A short string the regex matches, shown on the home page. */
+  example: string
   description: string
   regex: string
   flag: string

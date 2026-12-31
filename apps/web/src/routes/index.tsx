@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { MagnifyingGlass } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { z } from 'zod'
+import { PatternDemo } from '~/components/PatternDemo'
 import { catalog, categories } from '~/data/catalog'
 import { canonicalLink, jsonLd, siteUrl } from '~/utils/seo'
 
@@ -39,14 +40,16 @@ function Home() {
 
   return (
     <main className="page">
-      <header className="home-intro">
-        <h1>Regex patterns, explained and tested</h1>
-        <p>See what each one matches, where it goes wrong, and when to use something else.</p>
-        <label className="catalog-search">
-          <MagnifyingGlass size={18} />
-          <span className="sr-only">Search patterns</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${catalog.length} patterns`} />
-        </label>
+      <header className={`home-intro ${query ? 'is-searching' : ''}`}>
+        <div>
+          <h1>Find a regex.<br />See why it works.</h1>
+          <label className="catalog-search">
+            <MagnifyingGlass size={20} />
+            <span className="sr-only">Search patterns</span>
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Email, date, phone…" />
+          </label>
+        </div>
+        <PatternDemo />
       </header>
 
       {categories.map((category) => {
@@ -55,13 +58,12 @@ function Home() {
         return (
           <section key={category} className="pattern-group">
             <h2>{category}</h2>
-            <ul className="pattern-list">
+            <ul className="pattern-tiles">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <Link to="/expr/$id" params={{ id: entry.id }} className="pattern-row">
-                    <span className="pattern-name">{entry.title}</span>
-                    <span className="pattern-description">{entry.description}</span>
-                    <code>{entry.regex}</code>
+                  <Link to="/expr/$id" params={{ id: entry.id }}>
+                    <span>{entry.title}</span>
+                    <code>{entry.example.replace('\n', '↵')}</code>
                   </Link>
                 </li>
               ))}

@@ -13,6 +13,8 @@ let claims = 0
 
 for (const entry of catalog) {
   const report = (message) => problems.push(`${entry.id}: ${message}`)
+  claims += 1
+  if (!entry.example || !new RegExp(entry.regex, entry.flag.replace(/[gy]/g, '')).test(entry.example)) report('the example must match')
   if (!categories.includes(entry.category)) report(`unknown category "${entry.category}"`)
 
   try {

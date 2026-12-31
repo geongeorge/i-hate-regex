@@ -98,6 +98,7 @@ Contribute to this project and make this the largest collection of useful expres
     "title": "username",
     "tagline": "match a username",
     "category": "People",
+    "example": "john_doe",
     "description": "3 to 15 lowercase letters, digits, underscores or hyphens.",
     "regex": "^[a-z0-9_-]{3,15}$",
     "flag": "gm",
@@ -123,6 +124,7 @@ Contribute to this project and make this the largest collection of useful expres
 | title | Title of the page |
 | tagline | Short summary, used by search |
 | category | Group on the home page: `People`, `Web and network`, `IDs and payments`, `Formats` or `Text` |
+| example | A short string that matches, shown on the home page |
 | description | First line under the title and also the meta description |
 | regex | The actual regex string |
 | flag | Regex flags associated with the expression, e.g. `gm` |
