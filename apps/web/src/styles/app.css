@@ -233,6 +233,7 @@ button.panel-action.panel-action-active { border-color: var(--accent); color: va
 .diagram-stage.is-empty { display: grid; place-items: center; cursor: default; }
 .diagram-popover { position: absolute; z-index: 5; }
 
+.diagram-loading { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 14px; }
 .diagram-empty { min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--faint); text-align: center; }
 .diagram-empty p { max-width: 650px; margin: 12px 0 3px; color: var(--ink); font: 600 12px/1.5 var(--mono); }
 .diagram-empty span { font-size: 14px; }

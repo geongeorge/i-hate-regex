@@ -577,6 +577,7 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
               onClick={handleDiagramClick}
             />
           )}
+          {!message && !natural && <p className="diagram-loading"><CircleNotch className="spin" size={16} /> Drawing the diagram…</p>}
         </div>
 
         {nodePop && (

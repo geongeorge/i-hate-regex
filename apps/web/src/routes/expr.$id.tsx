@@ -59,6 +59,7 @@ function LibraryRegex() {
 
   return (
     <RegexWorkbench
+      key={id} // the workbench keeps its own draft, so each pattern needs a fresh one
       initialDraft={draft}
       mode="library"
       embedPath={`/embed/expr/${id}`}
