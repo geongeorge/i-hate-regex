@@ -1,0 +1,90 @@
+{
+  "verdict": "It works for real ports, but an empty string passes too. Comparing numbers is simpler.",
+  "cases": [
+    {
+      "text": "8080",
+      "match": true,
+      "note": "A common port"
+    },
+    {
+      "text": "65535",
+      "match": true,
+      "note": "The highest port"
+    },
+    {
+      "text": "65536",
+      "match": false,
+      "note": "One too many"
+    },
+    {
+      "text": "-1",
+      "match": false,
+      "note": "Negative"
+    },
+    {
+      "text": "http",
+      "match": false,
+      "note": "Not a number"
+    }
+  ],
+  "failures": [
+    {
+      "text": "",
+      "match": true,
+      "finds": "",
+      "note": "`{0,5}` allows zero digits, so empty input passes"
+    },
+    {
+      "text": "00022",
+      "match": true,
+      "note": "Leading zeros pass"
+    },
+    {
+      "text": "0",
+      "match": true,
+      "note": "In range, but reserved. It means “pick any free port”"
+    }
+  ],
+  "instead": {
+    "title": "Convert it and compare",
+    "body": "Numeric ranges are a poor fit for regex, because every digit has to be spelled out. One comparison is easier to read and to get right.",
+    "tests": [
+      {
+        "args": [
+          "65535"
+        ],
+        "returns": 65535
+      },
+      {
+        "args": [
+          "65536"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "1"
+        ],
+        "returns": 1
+      },
+      {
+        "args": [
+          ""
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "00022"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "0"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

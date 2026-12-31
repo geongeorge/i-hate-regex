@@ -16,14 +16,10 @@ export const Route = createFileRoute('/feedback')({
 
 function Feedback() {
   return (
-    <main className="cheatsheet-page">
+    <main className="page">
       <header className="page-intro">
-        <span className="eyebrow">Roadmap</span>
-        <h1>What should we build next?</h1>
-        <p>
-          Ask for a feature, or vote on what someone else already asked for. The
-          most wanted ideas get built first.
-        </p>
+        <h1>Feature requests</h1>
+        <p>Suggest something, or vote for an idea that’s already here.</p>
       </header>
 
       <RelayEmbed slot="feature-requests" />

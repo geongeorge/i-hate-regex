@@ -1,3 +1,5 @@
- E.164 numbers are formatted as: `[+] [country code] [subscriber number including area code]`
+E.164 is the international standard for phone numbers: a plus sign, a country code, then the rest of the number, with no spaces.
 
-And can have a maximum of fifteen digits.
+- `^\+` is the plus sign.
+- `[1-9]` is the first digit of the country code.
+- `\d{1,14}` is the remaining digits, for 15 at most.

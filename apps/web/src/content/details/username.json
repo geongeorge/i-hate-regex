@@ -1,0 +1,76 @@
+{
+  "verdict": "Good for checking the shape of a name at sign-up. It can’t tell you whether the name is taken, reserved or misleading.",
+  "cases": [
+    {
+      "text": "abc",
+      "match": true,
+      "note": "The shortest name allowed"
+    },
+    {
+      "text": "ab",
+      "match": false,
+      "note": "One character short"
+    },
+    {
+      "text": "abcdefghijklmno",
+      "match": true,
+      "note": "15 characters, the longest allowed"
+    },
+    {
+      "text": "abcdefghijklmnop",
+      "match": false,
+      "note": "16 characters"
+    },
+    {
+      "text": "John",
+      "match": false,
+      "note": "Uppercase isn’t in the class. Add the `i` flag to allow it"
+    },
+    {
+      "text": "josé",
+      "match": false,
+      "note": "Accented letters aren’t in `a-z`"
+    }
+  ],
+  "failures": [
+    {
+      "text": "---",
+      "match": true,
+      "note": "Punctuation alone is enough to pass"
+    },
+    {
+      "text": "admin",
+      "match": true,
+      "note": "The shape is fine, but you don’t want a stranger to have it"
+    },
+    {
+      "text": "12345",
+      "match": true,
+      "note": "Looks like a numeric user ID in URLs and logs"
+    }
+  ],
+  "instead": {
+    "title": "Normalize, block reserved names, then let the database decide",
+    "body": "Two people can submit the same name at the same moment, so checking whether it’s free and then inserting it isn’t safe. Put a unique index on the lowercase name and handle the error.",
+    "tests": [
+      {
+        "args": [
+          "  Geon_G "
+        ],
+        "returns": "ok"
+      },
+      {
+        "args": [
+          "---"
+        ],
+        "returns": "invalid"
+      },
+      {
+        "args": [
+          "Admin"
+        ],
+        "returns": "reserved"
+      }
+    ]
+  }
+}

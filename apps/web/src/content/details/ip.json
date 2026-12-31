@@ -1,0 +1,86 @@
+{
+  "verdict": "Good for finding addresses in logs. To validate input, use a parser.",
+  "cases": [
+    {
+      "text": "0.0.0.0",
+      "match": true,
+      "note": "The lowest address"
+    },
+    {
+      "text": "255.255.255.255",
+      "match": true,
+      "note": "The highest address"
+    },
+    {
+      "text": "256.256.256.256",
+      "match": false,
+      "note": "256 is out of range"
+    },
+    {
+      "text": "1.2.3",
+      "match": false,
+      "note": "Only three parts"
+    },
+    {
+      "text": "listening on 10.0.0.1:8080",
+      "match": true,
+      "finds": "10.0.0.1",
+      "note": "Finds an address inside text"
+    }
+  ],
+  "failures": [
+    {
+      "text": "1.2.3.456",
+      "match": true,
+      "finds": "1.2.3.45",
+      "note": "It drops the last digit and reports a different address"
+    },
+    {
+      "text": "1.2.3.4.5",
+      "match": true,
+      "finds": "1.2.3.4",
+      "note": "A version number, not an address"
+    },
+    {
+      "text": "010.0.0.1",
+      "match": true,
+      "note": "Some tools read a leading zero as octal, which makes this 8.0.0.1"
+    }
+  ],
+  "instead": {
+    "title": "Split it and check each number",
+    "body": "In Node, `net.isIPv4()` does this for you. Reject leading zeros: if two systems read the same address differently, an attacker can use that to get past an allowlist.",
+    "tests": [
+      {
+        "args": [
+          "255.255.255.255"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "1.2.3.256"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "1.2.3.456"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "010.0.0.1"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "1.2.3"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
-This expression can be used to validate an url slug with only lowercase alphabet or numbers on each word. 
+- `[a-z0-9]+` is the first word.
+- `(?:-[a-z0-9]+)*` is a hyphen and another word, any number of times.
 
-For example, in `https://github.com/geongeorge/i-hate-regex` , `i-hate-regex` is the slug.
+Every hyphen has to be followed by a letter or digit. That is what rules out double hyphens and a hyphen at the end.

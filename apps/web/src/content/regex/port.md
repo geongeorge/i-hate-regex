@@ -1,11 +1,8 @@
-A port is a 16-bit unsigned integer ranging from `0` to `65535`.
-The regex pattern tries to figure out if the input string falls under the given range.
+Regex can’t compare numbers, so the range is built from pieces:
 
+- `6553[0-5]` is 65530 to 65535
+- `655[0-2][0-9]`, `65[0-4][0-9]{2}` and `6[0-4][0-9]{3}` cover 60000 to 65529
+- `[1-5][0-9]{4}` is 10000 to 59999
+- `[0-9]{1,4}` is 0 to 9999
 
-### A Better approach
-
-Although this works, a far better(and simpler) approach would be this:
-
-1. Take the input string and convert it into a number
-2. If possible see if it falls in the range `0-65535`
-3. If both the conditions succeed, then it is a valid port number
+The remaining branch, `[0-5]{0,5}`, isn’t needed. It’s the one that lets the empty string through.

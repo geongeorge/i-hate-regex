@@ -1,0 +1,78 @@
+{
+  "verdict": "Good for showing the right card logo. Don’t use it to accept or reject a payment.",
+  "cases": [
+    {
+      "text": "4569403961014710",
+      "match": true,
+      "note": "Visa"
+    },
+    {
+      "text": "2223003122003222",
+      "match": true,
+      "note": "Mastercard’s newer range, which starts with 2"
+    },
+    {
+      "text": "370341378581367",
+      "match": true,
+      "note": "American Express has 15 digits"
+    },
+    {
+      "text": "1234566660000222",
+      "match": false,
+      "note": "No network starts with 1234"
+    }
+  ],
+  "failures": [
+    {
+      "text": "4111111111111112",
+      "match": true,
+      "note": "The last digit is wrong, so the check digit fails"
+    },
+    {
+      "text": "4111 1111 1111 1111",
+      "match": false,
+      "note": "People type the spaces printed on the card"
+    },
+    {
+      "text": "6445644564456445",
+      "match": false,
+      "note": "Discover also uses numbers starting with 644 to 649"
+    },
+    {
+      "text": "order-370341378581367999",
+      "match": true,
+      "finds": "370341378581367",
+      "note": "The Amex branch has no anchors"
+    }
+  ],
+  "instead": {
+    "title": "Use the Luhn check, and let your payment provider do the rest",
+    "body": "Every card number ends in a check digit, which catches typos before you send anything. Only the provider knows whether a card works. Use their hosted form so that card numbers never reach your server.",
+    "tests": [
+      {
+        "args": [
+          "4111 1111 1111 1111"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "4111111111111112"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "370341378581367"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "1234566660000222"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

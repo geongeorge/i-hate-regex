@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { HeadContent, Link, Scripts, createRootRoute, redirect, useRouterState } from '@tanstack/react-router'
-import { Books, BracketsCurly, List, Notebook, SignIn, SignOut, TerminalWindow, UsersThree, X } from '@phosphor-icons/react'
+import { List, X } from '@phosphor-icons/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { ThemeToggle } from '~/components/ThemeToggle'
 import { authClient } from '~/lib/auth-client'
@@ -67,27 +67,27 @@ function SiteHeader() {
 
         <nav id="site-navigation" className={open ? 'site-nav open' : 'site-nav'} aria-label="Primary navigation">
           <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            <Books size={16} /> Library
+            Library
           </Link>
           <Link to="/cheatsheet" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            <BracketsCurly size={16} /> Cheatsheet
+            Cheatsheet
           </Link>
           <Link to="/community" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-            <UsersThree size={16} /> Community
+            Community
           </Link>
           {session?.user && (
             <Link to="/me" activeProps={{ className: 'active' }} onClick={() => setOpen(false)}>
-              <Notebook size={16} /> My regexes
+              My regexes
             </Link>
           )}
           <ThemeToggle />
           {!isPending && (session?.user ? (
-            <button className="nav-auth-button" type="button" onClick={logOut} title={`Signed in as ${session.user.email}`}><span className="user-initial">{session.user.name.charAt(0)}</span><SignOut size={15} /> Log out</button>
+            <button className="nav-auth-button" type="button" onClick={logOut} title={`Signed in as ${session.user.email}`}>Log out</button>
           ) : (
-            <Link to="/auth" search={{ returnTo: '/me' }} onClick={() => setOpen(false)}><SignIn size={16} /> Log in</Link>
+            <Link to="/auth" search={{ returnTo: '/me' }} onClick={() => setOpen(false)}>Log in</Link>
           ))}
           <Link to="/playground" className="nav-cta" onClick={() => setOpen(false)}>
-            <TerminalWindow size={16} /> Open playground
+            Playground
           </Link>
         </nav>
       </div>
@@ -120,7 +120,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         {children}
         {!isEmbed && (
           <footer className="site-footer">
-            <p>i<span className="brand-hate">Hate</span>Regex — don’t just use it; understand it.</p>
+            <p>Don’t just use it. Understand it.</p>
             <nav aria-label="Footer">
               <Link to="/changelog">Changelog</Link>
               <Link to="/feedback">Feature requests</Link>

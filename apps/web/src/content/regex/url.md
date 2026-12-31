@@ -1,1 +1,5 @@
-This regex validates a url which should include **http** or **https**
+- `https?:\/\/` matches both http and https.
+- `(www\.)?` is optional.
+- `[-a-zA-Z0-9@:%._\+~#=]{1,256}` is the host name.
+- `\.[a-zA-Z0-9()]{1,6}\b` is a dot and an ending of up to 6 characters.
+- The last group is the path, query and fragment. It can be empty.

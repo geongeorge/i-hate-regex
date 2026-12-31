@@ -16,11 +16,10 @@ export const Route = createFileRoute('/changelog')({
 
 function Changelog() {
   return (
-    <main className="cheatsheet-page">
+    <main className="page">
       <header className="page-intro">
-        <span className="eyebrow">Product updates</span>
-        <h1>Everything we’ve shipped.</h1>
-        <p>Every change to the playground, the diagrams, and the pattern library.</p>
+        <h1>Changelog</h1>
+        <p>What’s new in the playground, the diagrams and the pattern library.</p>
       </header>
 
       <RelayEmbed slot="changelog" />

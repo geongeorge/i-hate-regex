@@ -17,7 +17,7 @@
     },
     {
         "regex": "/h.*llo/",
-        "usage": "the \"*\" matches any character(s) zero or more times... matches \"hello\", \"heeeeeello\", \"hllo\", \"hwarwareallo\""
+        "usage": "\".*\" matches any characters, zero or more of them... matches \"hello\", \"heeeeeello\", \"hllo\", \"hwarwareallo\""
     },
 
 

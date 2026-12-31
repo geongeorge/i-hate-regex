@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
-import { ArrowRight, FilePlus, Globe, LockKey } from '@phosphor-icons/react'
+import { Plus } from '@phosphor-icons/react'
 import { listMyRegexDocuments } from '~/server/regexes'
 import { getSessionUser } from '~/server/session'
 
@@ -17,29 +17,33 @@ function MyRegexes() {
   const { user, documents } = Route.useLoaderData()
 
   return (
-    <main className="collection-page">
-      <header className="collection-header">
-        <div><span className="eyebrow">Private notebook</span><h1>{user.name}’s regexes</h1><p>Draft privately. Publish deliberately. Every edit stays attached to your account.</p></div>
-        <Link to="/playground" className="button hero-button"><FilePlus size={17} /> New regex</Link>
+    <main className="page">
+      <header className="page-intro page-intro-actions">
+        <div>
+          <h1>My regexes</h1>
+          <p>Signed in as {user.name}. Only you can see these until you publish them.</p>
+        </div>
+        <Link to="/playground" className="button primary-button"><Plus size={16} /> New regex</Link>
       </header>
 
       {documents.length ? (
-        <div className="document-grid">
+        <ul className="pattern-list">
           {documents.map((document) => (
-            <Link key={document.id} to="/r/$id" params={{ id: document.id }} className="document-card">
-              <div className="document-card-top">
-                <span className={`visibility-pill ${document.isPublic ? 'public' : ''}`}>{document.isPublic ? <Globe size={13} /> : <LockKey size={13} />}{document.isPublic ? 'Published' : 'Private'}</span>
-                <ArrowRight size={17} />
-              </div>
-              <h2>{document.title}</h2>
-              <div className="document-terminal"><span>$ pattern</span><code>/{document.pattern}/{document.flags}</code></div>
-              <p>{document.notes.replace(/[#*_`]/g, '').slice(0, 130) || 'No notes yet.'}</p>
-              <span className="document-date">Updated {new Date(document.updatedAt).toLocaleDateString()}</span>
-            </Link>
+            <li key={document.id}>
+              <Link to="/r/$id" params={{ id: document.id }} className="pattern-row">
+                <span className="pattern-name">{document.title}</span>
+                <span className="pattern-description">{document.isPublic ? 'Published' : 'Private'}, updated {new Date(document.updatedAt).toLocaleDateString('en', { dateStyle: 'medium', timeZone: 'UTC' })}</span>
+                <code>{document.pattern}</code>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
-        <section className="empty-collection"><span><FilePlus size={24} /></span><h2>Your notebook is quiet.</h2><p>Start with a pattern you never want to decode twice.</p><Link to="/playground" className="button primary-button">Open playground</Link></section>
+        <div className="empty-state">
+          <h2>No saved regexes yet</h2>
+          <p>Write one in the playground and save it here.</p>
+          <Link to="/playground" className="button primary-button">Open playground</Link>
+        </div>
       )}
     </main>
   )

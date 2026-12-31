@@ -1,9 +1,10 @@
 [
     {
         "id": "username",
-        "title": "username",
+        "title": "Username",
         "tagline": "match a username",
-        "description": "A username is a unique identifier given to accounts in websites and social media",
+        "category": "People",
+        "description": "3 to 15 lowercase letters, digits, underscores or hyphens.",
         "regex": "^[a-z0-9_-]{3,15}$",
         "flag": "gm",
         "matchText": [
@@ -29,9 +30,10 @@
     },
     {
         "id": "password",
-        "title": "password",
+        "title": "Password",
         "tagline": "match a password",
-        "description": "Minimum eight characters, at least one upper case English letter, one lower case English letter, one number and one special character",
+        "category": "People",
+        "description": "At least 8 characters with an uppercase letter, a lowercase letter, a digit and a special character.",
         "regex": "^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$",
         "flag": "gm",
         "matchText": [
@@ -63,9 +65,10 @@
     },
     {
         "id": "email",
-        "title": "email simple",
+        "title": "Email (simple)",
         "tagline": "match an email",
-        "description": "Simple email regex that works most of the times",
+        "category": "People",
+        "description": "Something, an @, something, a dot, something. Simple on purpose.",
         "regex": "[^@ \\t\\r\\n]+@[^@ \\t\\r\\n]+\\.[^@ \\t\\r\\n]+",
         "flag": "gm",
         "matchText": [
@@ -87,9 +90,10 @@
     },
     {
         "id": "email-2",
-        "title": "email complicated",
+        "title": "Email (strict)",
         "tagline": "match an email more accurately",
-        "description": "Unnecessarily complicated email regex that works \"more than\" most of the times",
+        "category": "People",
+        "description": "A stricter email pattern that also handles quoted names and IP address domains.",
         "regex": "(([^<>()\\[\\]\\\\.,;:\\s@\"]+(\\.[^<>()\\[\\]\\\\.,;:\\s@\"]+)*)|(\".+\"))@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}])|(([a-zA-Z\\-0-9]+\\.)+[a-zA-Z]{2,}))",
         "flag": "gm",
         "matchText": [
@@ -112,9 +116,10 @@
     },
     {
         "id": "phone",
-        "title": "phone number",
+        "title": "Phone number",
         "tagline": "match a phone number",
-        "description": "Match a phone number with \"-\" and/or country code.",
+        "category": "People",
+        "description": "A 10 to 12 digit phone number, with optional separators and a leading +.",
         "regex": "^[\\+]?[(]?[0-9]{3}[)]?[-\\s\\.]?[0-9]{3}[-\\s\\.]?[0-9]{4,6}$",
         "flag": "gmi",
         "matchText": [
@@ -138,9 +143,10 @@
     },
     {
         "id": "ip",
-        "title": "ip address(ipv4)",
+        "title": "IPv4 address",
         "tagline": "match an ipv4 address",
-        "description": "Matches an ip address(version 4)",
+        "category": "Web and network",
+        "description": "Four numbers from 0 to 255, separated by dots.",
         "regex": "(\\b25[0-5]|\\b2[0-4][0-9]|\\b[01]?[0-9][0-9]?)(\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}",
         "flag": "gm",
         "matchText": [
@@ -163,9 +169,10 @@
     },
     {
         "id": "ipv6",
-        "title": "ip address(ipv6)",
+        "title": "IPv6 address",
         "tagline": "match an ipv6 address",
-        "description": "Internet Protocol version 6 (IPv6) is the most recent version of the Internet Protocol. This is used to provide identification for devices in a network.",
+        "category": "Web and network",
+        "description": "An IPv6 address, including the shortened forms that use ::.",
         "regex": "(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))",
         "flag": "gm",
         "matchText": [
@@ -183,9 +190,10 @@
     },
     {
         "id": "date",
-        "title": "date",
+        "title": "Date (dd/mm/yyyy)",
         "tagline": "match a date dd/mm/yyyy",
-        "description": "Matches a date in the format dd/mm/yyyy , dd-mm-yyyy or dd.mm.yyyy",
+        "category": "Formats",
+        "description": "A dd/mm/yyyy date, including month lengths and leap years.",
         "regex": "(?:(?:31(\\/|-|\\.)(?:0?[13578]|1[02]))\\1|(?:(?:29|30)(\\/|-|\\.)(?:0?[13-9]|1[0-2])\\2))(?:(?:1[6-9]|[2-9]\\d)?\\d{2})$|^(?:29(\\/|-|\\.)0?2\\3(?:(?:(?:1[6-9]|[2-9]\\d)?(?:0[48]|[2468][048]|[13579][26])|(?:(?:16|[2468][048]|[3579][26])00))))$|^(?:0?[1-9]|1\\d|2[0-8])(\\/|-|\\.)(?:(?:0?[1-9])|(?:1[0-2]))\\4(?:(?:1[6-9]|[2-9]\\d)?\\d{2})",
         "flag": "gm",
         "matchText": [
@@ -206,9 +214,10 @@
     },
     {
         "id": "ascii",
-        "title": "ascii",
+        "title": "ASCII",
         "tagline": "match any ascii character",
-        "description": "Matches any printable ascii character",
+        "category": "Text",
+        "description": "Any printable ASCII character, from space to tilde.",
         "regex": "[ -~]",
         "flag": "gm",
         "matchText": [
@@ -229,9 +238,10 @@
     },
     {
         "id": "url",
-        "title": "url",
+        "title": "URL",
         "tagline": "match a valid url",
-        "description": "A valid URL with http/https",
+        "category": "Web and network",
+        "description": "An http or https link.",
         "regex": "https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()!@:%_\\+.~#?&\\/\\/=]*)",
         "flag": "gm",
         "matchText": [
@@ -255,9 +265,10 @@
     },
     {
         "id": "ssn",
-        "title": "ssn",
+        "title": "Social Security number",
         "tagline": "match a social security number",
-        "description": "A Social Security number (SSN) is a nine-digit number that the U.S. government issues to all U.S. citizens and eligible U.S",
+        "category": "IDs and payments",
+        "description": "A US Social Security number written as NNN-NN-NNNN.",
         "regex": "^(?!0{3})(?!6{3})[0-8]\\d{2}-(?!0{2})\\d{2}-(?!0{4})\\d{4}$",
         "flag": "gm",
         "matchText": [
@@ -280,9 +291,10 @@
     },
     {
         "id": "semver",
-        "title": "semantic versioning",
+        "title": "Semantic version",
         "tagline": "match a SemVer string",
-        "description": "Match a SemVer as specified in https://semver.org/",
+        "category": "Formats",
+        "description": "A version number that follows Semantic Versioning 2.0.0.",
         "regex": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
         "flag": "gm",
         "matchText": [
@@ -326,9 +338,10 @@
     },
     {
         "id": "uuid",
-        "title": "uuid",
+        "title": "UUID",
         "tagline": "match a hyphen-delimited uuid",
-        "description": "Hyphen-separated universally unique identifier (UUID)",
+        "category": "IDs and payments",
+        "description": "A UUID with hyphens, in upper or lower case.",
         "regex": "^[0-9a-fA-F]{8}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{12}$",
         "flag": "gm",
         "matchText": [
@@ -352,9 +365,10 @@
     },
     {
         "id": "jira-ticket",
-        "title": "jira issue ticket",
+        "title": "Jira ticket",
         "tagline": "match a jira issue ticket number",
-        "description": "Hyphen-separated Jira project key and ticket issue number",
+        "category": "Formats",
+        "description": "A Jira issue key, such as DAT-123.",
         "regex": "[A-Z]{2,}-\\d+",
         "flag": "gm",
         "matchText": [
@@ -376,9 +390,10 @@
     },
     {
         "id": "lat-long",
-        "title": "latitude and longitude",
+        "title": "Latitude and longitude",
         "tagline": "match latitude-longitude value",
-        "description": "Latitude and longitude values are usually found comma seperated to denote a location on the globe",
+        "category": "Formats",
+        "description": "Two decimal numbers separated by a comma.",
         "regex": "^((\\-?|\\+?)?\\d+(\\.\\d+)?),\\s*((\\-?|\\+?)?\\d+(\\.\\d+)?)$",
         "flag": "gm",
         "matchText": [
@@ -400,9 +415,10 @@
     },
     {
         "id": "mac-address",
-        "title": "mac address",
+        "title": "MAC address",
         "tagline": "match ethernet mac address",
-        "description": "A simple expression to match an ethernet MAC address",
+        "category": "Web and network",
+        "description": "Six pairs of hex digits separated by colons.",
         "regex": "^[a-fA-F0-9]{2}(:[a-fA-F0-9]{2}){5}$",
         "flag": "gm",
         "matchText": [
@@ -419,9 +435,10 @@
     },
     {
         "id": "url-slug",
-        "title": "url slug",
+        "title": "URL slug",
         "tagline": "match a url slug",
-        "description": "A ‘slug' is the part that comes at the very end of a URL, and refers to a specific page or post. Usually a combination of word that separated with hyphen",
+        "category": "Web and network",
+        "description": "Lowercase words and digits joined by single hyphens.",
         "regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
         "flag": "gm",
         "matchText": [
@@ -447,9 +464,10 @@
     },
     {
         "id": "c-like-identifier",
-        "title": "C-like identifier",
+        "title": "C identifier",
         "tagline": "match an C-like identifier",
-        "description": "In computer languages, identifiers are tokens (also called symbols) which name language entities",
+        "category": "Formats",
+        "description": "A variable or function name in C and similar languages.",
         "regex": "^[a-zA-Z_][0-9a-zA-Z_]*$",
         "flag": "gm",
         "matchText": [
@@ -472,9 +490,10 @@
     },
     {
         "id": "hyphen-word-break",
-        "title": "hyphen word break",
+        "title": "Hyphenated line break",
         "tagline": "match the end of line hyphens that split up words",
-        "description": "A hyphen appears at the end of a line when the word must be split to fit on the line",
+        "category": "Text",
+        "description": "A word split across two lines with a hyphen.",
         "regex": "[a-zA-Z][\\-]$[\\n][a-zA-Z]",
         "flag": "gm",
         "matchText": [
@@ -493,9 +512,10 @@
     },
     {
         "id": "bitcoin-address",
-        "title": "bitcoin address",
+        "title": "Bitcoin address",
         "tagline": "match bitcoin addresses",
-        "description": "A bitcoin address is the address string which identifies a bitcoin cryptocurrency wallet.",
+        "category": "IDs and payments",
+        "description": "A Bitcoin address starting with 1, 3 or bc1.",
         "regex": "^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,39}$",
         "flag": "gm",
         "matchText": [
@@ -518,9 +538,10 @@
     },
     {
         "id": "nano-address",
-        "title": "nano address",
+        "title": "Nano address",
         "tagline": "match nano (xno) addresses",
-        "description": "A Nano address identifies an account of the Nano (XNO) cryptocurrency: nano_ (or the older xrb_) followed by 60 lowercase base32 characters.",
+        "category": "IDs and payments",
+        "description": "A Nano (XNO) address: nano_ or the older xrb_, then 60 lowercase characters.",
         "regex": "^(nano|xrb)_[13][13-9a-km-uw-z]{59}$",
         "flag": "gm",
         "matchText": [
@@ -543,9 +564,10 @@
     },
     {
         "id": "emoji",
-        "title": "emoji",
+        "title": "Emoji",
         "tagline": "match emojis",
-        "description": "Emojis or emoticons are symbols used to denote various emotions in electronic messages.",
+        "category": "Text",
+        "description": "Emoji and other symbols, matched by code unit.",
         "regex": "(\\u00a9|\\u00ae|[\\u2000-\\u3300]|\\ud83c[\\ud000-\\udfff]|\\ud83d[\\ud000-\\udfff]|\\ud83e[\\ud000-\\udfff])",
         "flag": "gm",
         "matchText": [
@@ -571,9 +593,10 @@
     },
     {
         "id": "credit-card",
-        "title": "credit card number",
+        "title": "Credit card number",
         "tagline": "match if the string is a credit card",
-        "description": "Credit card number is the card unique identifier found on payment cards.",
+        "category": "IDs and payments",
+        "description": "Card numbers from Visa, Mastercard, Amex, Diners Club, Discover and JCB.",
         "regex": "(^4[0-9]{12}(?:[0-9]{3})?$)|(^(?:5[1-5][0-9]{2}|222[1-9]|22[3-9][0-9]|2[3-6][0-9]{2}|27[01][0-9]|2720)[0-9]{12}$)|(3[47][0-9]{13})|(^3(?:0[0-5]|[68][0-9])[0-9]{11}$)|(^6(?:011|5[0-9]{2})[0-9]{12}$)|(^(?:2131|1800|35\\d{3})\\d{11}$)",
         "flag": "gm",
         "matchText": [
@@ -595,9 +618,10 @@
     },
     {
       "id": "pan-from-gstin",
-      "title": "pan from gstin",
+      "title": "PAN from GSTIN",
       "tagline": "extracts PAN number from a valid GSTIN number",
-      "description": "A PAN is a unique identifier issued to all judicial entities identifiable under the Indian Income Tax Act, 1961",
+      "category": "IDs and payments",
+        "description": "An Indian GSTIN, with the PAN in capture group 2.",
       "regex": "^([0][1-9]|[1-2][0-9]|[3][0-5])([a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1})([1-9a-zA-Z]{1}[zZ]{1}[0-9a-zA-Z]{1})+$",
       "flag": "igm",
       "matchText": [
@@ -626,9 +650,10 @@
     },
     {
         "id": "e164-phone",
-        "title": "e.164 phone number",
+        "title": "E.164 phone number",
         "tagline": "matches a valid e.164 format telephobne number",
-        "description": "E.164 is a telephone number format to ensure consistency",
+        "category": "People",
+        "description": "A phone number in E.164 format: +, then up to 15 digits.",
         "regex": "^\\+[1-9]\\d{1,14}$",
         "flag": "igm",
         "matchText": [
@@ -655,9 +680,10 @@
       },
       {
           "id": "han-unification",
-          "title": "han unification",
+          "title": "Han characters",
           "tagline": "matches han unification, or cjk (chinese (hanzi), japanese (kanji), and korean (hanja))",
-          "description": "Han characters are a common feature of written Chinese (hanzi), Japanese (kanji), and Korean (hanja)",
+          "category": "Text",
+        "description": "Chinese characters, including those used in Japanese and Korean.",
           "regex": "^[\\u4E00-\\u9FFF\\u3400-\\u4DBF\\u20000-\\u2A6DF\\u2A700-\\u2B73F\\u2B740-\\u2B81F\\u2B820-\\u2CEAF\\u2CEB0-\\u2EBEF\\u30000-\\u3134F\\uF900-\\uFAFF\\u2E80-\\u2EFF\\u31C0-\\u31EF\\u3000-\\u303F\\u2FF0-\\u2FFF\\u3300-\\u33FF\\uFE30-\\uFE4F\\uF900-\\uFAFF\\u2F800-\\u2FA1F\\u3200-\\u32FF\\u1F200-\\u1F2FF\\u2F00-\\u2FDF]+$",
           "flag": "gm",
           "matchText": [
@@ -681,9 +707,10 @@
         },
         {
             "id": "port",
-            "title": "port number",
+            "title": "Port number",
             "tagline": "matches a port number in computer networks",
-            "description": "A port is a communication endpoint associated with a specific address",
+            "category": "Web and network",
+        "description": "A port number from 0 to 65535.",
             "regex": "^((6553[0-5])|(655[0-2][0-9])|(65[0-4][0-9]{2})|(6[0-4][0-9]{3})|([1-5][0-9]{4})|([0-5]{0,5})|([0-9]{1,4}))$",
             "flag": "gm",
             "matchText": [
@@ -708,9 +735,10 @@
           },
           {
             "id": "doi",
-            "title": "digital object identifier",
+            "title": "DOI",
             "tagline": "matches a digital object identifier (doi)",
-            "description": "A DOI is an identifier/handle used to identify objects uniquely",
+            "category": "IDs and payments",
+        "description": "A digital object identifier, such as 10.1000/123456.",
             "regex": "^(10\\.\\d{4,5}\\/[\\S]+[^;,.\\s])$",
             "flag": "gmi",
             "matchText": [
@@ -736,9 +764,10 @@
           },
           {
             "id": "discord-username",
-            "title": "discord username",
+            "title": "Discord username",
             "tagline": "matches a discord username along with ending tag",
-            "description": "Username identifier for the VOIP application Discord",
+            "category": "People",
+        "description": "An old-style Discord username with a four-digit tag.",
             "regex": "^.{3,32}#[0-9]{4}$",
             "flag": "gmi",
             "matchText": [
@@ -762,9 +791,10 @@
           },
           {
             "id": "hashtag",
-            "title": "hashtag",
+            "title": "Hashtag",
             "tagline": "matches a social media hashtag",
-            "description": "Hashtags are metadata tags used on social networks that categorizes the content of the post",
+            "category": "Text",
+        "description": "A line that contains only a hashtag.",
             "regex": "^#[^ !@#$%^&*(),.?\":{}|<>]*$",
             "flag": "gmi",
             "matchText": [

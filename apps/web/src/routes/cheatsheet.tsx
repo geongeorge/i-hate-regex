@@ -16,20 +16,19 @@ export const Route = createFileRoute('/cheatsheet')({
 
 function Cheatsheet() {
   return (
-    <main className="cheatsheet-page">
+    <main className="page">
       <header className="page-intro">
-        <span className="eyebrow">Quick reference</span>
-        <h1>The tiny regex cheatsheet.</h1>
-        <p>Scan the building blocks, then open the playground to combine them.</p>
+        <h1>Regex cheatsheet</h1>
+        <p>The pieces that patterns are made of.</p>
       </header>
-      <div className="cheat-grid">
+      <dl className="cheat-list">
         {cheatsheet.map((item) => (
-          <article className="cheat-card" key={item.regex}>
-            <div className="cheat-command"><span>$ token</span><code>{item.regex}</code></div>
-            <p dangerouslySetInnerHTML={{ __html: item.usage }} />
-          </article>
+          <div key={item.regex}>
+            <dt><code>{item.regex}</code></dt>
+            <dd dangerouslySetInnerHTML={{ __html: item.usage }} />
+          </div>
         ))}
-      </div>
+      </dl>
     </main>
   )
 }

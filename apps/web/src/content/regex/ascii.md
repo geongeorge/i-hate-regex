@@ -1,5 +1,3 @@
-The regular expression represents **all printable ASCII characters**.
+Inside square brackets, a hyphen between two characters means a range. The range `[ -~]` starts at space (code 32) and ends at tilde (code 126), which covers every printable ASCII character.
 
-ASCII code is the numerical representation of all the characters and the ASCII table extends from char `NUL`(Null) to `DEL`. 
-
-The printable characters extend from `CODE 32 (SPACE)` to `CODE 126 (TILDE[~])`.
+To match everything else, negate it: `[^ -~]`.

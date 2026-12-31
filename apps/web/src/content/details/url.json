@@ -1,0 +1,83 @@
+{
+  "verdict": "Good for finding links in text. To validate one, use the URL parser that is already in your browser and in Node.",
+  "cases": [
+    {
+      "text": "https://github.com/geongeorge/i-hate-regex",
+      "match": true,
+      "note": "A plain link"
+    },
+    {
+      "text": "https://example.com/search?q=regex#top",
+      "match": true,
+      "note": "Query strings and fragments are included"
+    },
+    {
+      "text": "www.whatever.com",
+      "match": false,
+      "note": "No http:// or https://"
+    },
+    {
+      "text": "ftp://example.com",
+      "match": false,
+      "note": "Only http and https are allowed"
+    }
+  ],
+  "failures": [
+    {
+      "text": "http://localhost:3000",
+      "match": false,
+      "note": "It needs a dot in the host name"
+    },
+    {
+      "text": "https://münchen.de",
+      "match": false,
+      "note": "Non-English domains are rejected"
+    },
+    {
+      "text": "https://example.photography",
+      "match": false,
+      "note": "The ending is limited to 6 characters"
+    },
+    {
+      "text": "See https://example.com/a.",
+      "match": true,
+      "finds": "https://example.com/a.",
+      "note": "The full stop at the end of the sentence is included"
+    },
+    {
+      "text": "http://999.999.999.999",
+      "match": true,
+      "note": "Not a real address"
+    }
+  ],
+  "instead": {
+    "title": "Use new URL()",
+    "body": "It handles ports, non-English domains and new endings. Always check the protocol too, or a `javascript:` link can end up in your page. If your server will fetch the link, also block private addresses.",
+    "tests": [
+      {
+        "args": [
+          "https://münchen.de"
+        ],
+        "returns": "https://xn--mnchen-3ya.de/"
+      },
+      {
+        "args": [
+          "http://localhost:3000"
+        ],
+        "returns": "http://localhost:3000/"
+      },
+      {
+        "args": [
+          "javascript:alert(1)"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "http://999.999.999.999"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

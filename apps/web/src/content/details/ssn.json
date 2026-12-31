@@ -1,0 +1,71 @@
+{
+  "verdict": "Confirms the format and rules out blocks that were never issued. It can’t tell you whether a number belongs to anyone.",
+  "cases": [
+    {
+      "text": "333-22-4444",
+      "match": true,
+      "note": "A valid shape"
+    },
+    {
+      "text": "666-12-3456",
+      "match": false,
+      "note": "666 is never issued"
+    },
+    {
+      "text": "900-58-4564",
+      "match": false,
+      "note": "Nothing from 900 up is issued"
+    },
+    {
+      "text": "123-00-4567",
+      "match": false,
+      "note": "The middle group can’t be 00"
+    },
+    {
+      "text": "123-45-0000",
+      "match": false,
+      "note": "The last group can’t be 0000"
+    }
+  ],
+  "failures": [
+    {
+      "text": "078-05-1120",
+      "match": true,
+      "note": "Printed on a sample card in 1938, used by thousands of people, then cancelled"
+    },
+    {
+      "text": "123456789",
+      "match": false,
+      "note": "Nine digits with no hyphens, which is how many people type it"
+    },
+    {
+      "text": "912-70-1234",
+      "match": false,
+      "note": "The shape of a taxpayer number (ITIN), which people without an SSN may enter"
+    }
+  ],
+  "instead": {
+    "title": "Verify it with the SSA, and show as little as you can",
+    "body": "An SSN has no check digit, so no code can spot a typo. If you must be sure, the Social Security Administration runs verification services for employers and lenders. For everything else, avoid storing the full number.",
+    "tests": [
+      {
+        "args": [
+          "333224444"
+        ],
+        "returns": "***-**-4444"
+      },
+      {
+        "args": [
+          "333-22-4444"
+        ],
+        "returns": "***-**-4444"
+      },
+      {
+        "args": [
+          "aaa-bb-cccc"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

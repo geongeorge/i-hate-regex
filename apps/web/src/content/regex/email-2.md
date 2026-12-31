@@ -1,5 +1,9 @@
-Strict validation of email.
+The part before the `@` is one of:
 
-Although it's up for debate often, It's better to use simpler expressions whenever possible. 
+- dot-separated runs of characters that aren’t brackets, commas, spaces and so on
+- `(".+")`, which is anything inside double quotes
 
-Check out a shorter - [email regex](/expr/email)
+The part after it is one of:
+
+- an IP address in square brackets
+- `([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}`, which is one or more labels followed by an ending of two letters or more

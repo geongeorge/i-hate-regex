@@ -97,7 +97,8 @@ Contribute to this project and make this the largest collection of useful expres
     "id": "username",
     "title": "username",
     "tagline": "match a username",
-    "description": "Alphanumeric string that may include _ and - having a length of 3 to 16 characters.",
+    "category": "People",
+    "description": "3 to 15 lowercase letters, digits, underscores or hyphens.",
     "regex": "^[a-z0-9_-]{3,15}$",
     "flag": "gm",
     "matchText": [
@@ -120,8 +121,9 @@ Contribute to this project and make this the largest collection of useful expres
 |------|------------|
 | id | The slug and short name of the regex. No spaces, only url-safe characters |
 | title | Title of the page |
-| tagline | Tagline shown under the title |
-| description | First line under the tagline and also the meta description |
+| tagline | Short summary, used by search |
+| category | Group on the home page: `People`, `Web and network`, `IDs and payments`, `Formats` or `Text` |
+| description | First line under the title and also the meta description |
 | regex | The actual regex string |
 | flag | Regex flags associated with the expression, e.g. `gm` |
 | matchText | Array (line by line) of strings shown in the testing area |
@@ -129,7 +131,30 @@ Contribute to this project and make this the largest collection of useful expres
 
 </details>
 
-2. Create a markdown file in `apps/web/src/content/regex/` named `<regex-id>.md` with a longer description explaining how the expression works
+2. Create a markdown file in `apps/web/src/content/regex/` named `<regex-id>.md` explaining how the expression works, piece by piece
+3. Create `apps/web/src/content/details/<regex-id>.json` with what you tested:
+
+```json
+{
+  "verdict": "When to use it, and when not to.",
+  "cases": [
+    { "text": "abc", "match": true, "note": "The shortest name allowed" }
+  ],
+  "failures": [
+    { "text": "---", "match": true, "note": "Punctuation alone is enough to pass" }
+  ],
+  "instead": {
+    "title": "What to do instead",
+    "body": "Why, in a sentence or two.",
+    "tests": [{ "args": ["---"], "returns": "invalid" }]
+  }
+}
+```
+
+   `match` is what the regex really does, even when that is wrong. If it matches only part of the text, add `"finds"` with that part.
+
+4. Create `apps/web/src/content/instead/<regex-id>.js`, exporting one function that does the job better. The `tests` above run against it.
+5. Run `pnpm --filter @ihateregex/web check:content`. It runs every case, failure and test, and the build fails if any of them is wrong.
 
 That's it 🙌 Go ahead and shoot a new pull request✨✨
 

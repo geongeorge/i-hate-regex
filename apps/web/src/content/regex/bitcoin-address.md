@@ -1,21 +1,4 @@
-The unique identifier which serves as the virtual location of cryptocurrency. The Bitcoin address is an identifier of **26-35** alphanumeric characters, beginning with the number `1`, `3` or `bc1`.
+- `(bc1|[13])` is the prefix. `1` and `3` are the older formats, and `bc1` covers SegWit and Taproot.
+- `[a-zA-HJ-NP-Z0-9]{25,39}` is the rest. It leaves out capital `I` and `O`, which look like 1 and 0.
 
-`0, O, I, l` are removed to avoid visual ambiguity. 
-
-There are currently three address formats in use:
-
-1.**P2PKH** which begin with the number `1` 
-
-        1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2
-
-2.**P2SH** type starting with the number `3`  
-
-        3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy
-
-3.**Bech32** type starting with `bc1`
-
-        bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq
-
-
-
-The length of the bitcoin address is validated. After which, it is checked for digits, lowercase or uppercase characters. The prefix is also checked later. It must also be made sure to pass the text which contains only the bitcoin address (`^` and `$` makes sure of this).
+The two address families use different alphabets. The older one has no `0` or lowercase `l`, and the `bc1` one has no `1`, `b`, `i` or `o` after its prefix. This pattern uses one class for both, so it’s looser than either.

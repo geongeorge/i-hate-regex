@@ -1,10 +1,9 @@
-In this case a password may contain:
+Each `(?=...)` is a lookahead. It checks that something appears later in the text without moving forward, so all four checks start from the beginning.
 
- - `(?=.*?[A-Z])` : At least one upper case English letter
- - `(?=.*?[a-z])` : At least one lower case English letter
- - `(?=.*?[0-9])` : At least one digit
- - `(?=.*?[#?!@$ %^&*-])` : At least one special character or space
- - `.{8,}` : Minimum eight in length
+- `(?=.*?[A-Z])` needs an uppercase letter
+- `(?=.*?[a-z])` needs a lowercase letter
+- `(?=.*?[0-9])` needs a digit
+- `(?=.*?[#?!@$ %^&*-])` needs one of these special characters, or a space
+- `.{8,}` then matches the password itself, 8 characters or more
 
-
- The lookahead ( `(?=.*?[A-Z])` ) is used to check if after some characters if there is an occurance of an upper case letter. Similarly all the other lookaheads(lower, numbers, etc) are checked to complete the whole regex.
+To drop a rule, delete its lookahead.

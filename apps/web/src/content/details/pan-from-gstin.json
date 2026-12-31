@@ -1,0 +1,72 @@
+{
+  "verdict": "Out of date. It rejects businesses in Telangana, Andhra Pradesh and Ladakh.",
+  "cases": [
+    {
+      "text": "27AAPFU0939F1ZV",
+      "match": true,
+      "note": "Maharashtra, with a correct check character"
+    },
+    {
+      "text": "27aapfu0939f1zv",
+      "match": true,
+      "note": "The `i` flag allows lowercase"
+    },
+    {
+      "text": "00AAPFU0939F1ZV",
+      "match": false,
+      "note": "There is no state 00"
+    },
+    {
+      "text": "27AAPFU0939F1AV",
+      "match": false,
+      "note": "The 14th character should be Z"
+    }
+  ],
+  "failures": [
+    {
+      "text": "36AAPFU0939F1ZV",
+      "match": false,
+      "note": "36 is Telangana, but the pattern stops at 35"
+    },
+    {
+      "text": "27AAPFU0939F1ZX",
+      "match": true,
+      "note": "The check character is wrong"
+    },
+    {
+      "text": "27AAPFU0939F1ZV1Z5",
+      "match": true,
+      "note": "The `+` lets the ending repeat, so 18 characters pass"
+    }
+  ],
+  "instead": {
+    "title": "Verify the check character, then slice",
+    "body": "The PAN is always characters 3 to 12, so you don’t need a capture group. This confirms that the number is well formed. To confirm that a business is registered, look it up on the [GST portal](https://www.gst.gov.in/).",
+    "tests": [
+      {
+        "args": [
+          "27AAPFU0939F1ZV"
+        ],
+        "returns": "AAPFU0939F"
+      },
+      {
+        "args": [
+          " 27aapfu0939f1zv "
+        ],
+        "returns": "AAPFU0939F"
+      },
+      {
+        "args": [
+          "27AAPFU0939F1ZX"
+        ],
+        "returns": null
+      },
+      {
+        "args": [
+          "27AAPFU0939F1ZV1Z5"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "verdict": "Checks a single tag. It can’t find tags inside a post.",
+  "cases": [
+    {
+      "text": "#Photography_Daily",
+      "match": true,
+      "note": "Underscores are fine"
+    },
+    {
+      "text": "#café",
+      "match": true,
+      "note": "So are accents and other scripts"
+    },
+    {
+      "text": "#Photography Daily",
+      "match": false,
+      "note": "Spaces end a tag"
+    },
+    {
+      "text": "Hello",
+      "match": false,
+      "note": "No #"
+    }
+  ],
+  "failures": [
+    {
+      "text": "#",
+      "match": true,
+      "note": "Nothing after the #"
+    },
+    {
+      "text": "#123",
+      "match": true,
+      "note": "Most networks ignore tags that are only digits"
+    },
+    {
+      "text": "#it’s",
+      "match": true,
+      "note": "Most networks end the tag at the apostrophe"
+    },
+    {
+      "text": "love this #sunset",
+      "match": false,
+      "note": "The anchors mean the tag must be the whole line"
+    }
+  ],
+  "instead": {
+    "title": "List what is allowed, not what isn’t",
+    "body": "This finds tags in text and needs at least one letter in each. It’s still a regex, which suits the job. Each network has its own small differences, so follow their rules if you need to match exactly.",
+    "tests": [
+      {
+        "args": [
+          "love this #sunset, #café #123 #"
+        ],
+        "returns": [
+          "#sunset",
+          "#café"
+        ]
+      },
+      {
+        "args": [
+          "https://example.com/#top"
+        ],
+        "returns": []
+      },
+      {
+        "args": [
+          "#it’s"
+        ],
+        "returns": [
+          "#it"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "verdict": "Correct for the basic rule. It doesn’t know about keywords, or about languages that allow more.",
+  "cases": [
+    {
+      "text": "snake_case",
+      "match": true,
+      "note": "Underscores are fine"
+    },
+    {
+      "text": "_",
+      "match": true,
+      "note": "So is a single underscore"
+    },
+    {
+      "text": "abc123",
+      "match": true,
+      "note": "Digits are fine after the first character"
+    },
+    {
+      "text": "123abc",
+      "match": false,
+      "note": "It can’t start with a digit"
+    },
+    {
+      "text": "my-var",
+      "match": false,
+      "note": "That’s a subtraction"
+    }
+  ],
+  "failures": [
+    {
+      "text": "while",
+      "match": true,
+      "note": "A keyword, so it can’t be a name"
+    },
+    {
+      "text": "$el",
+      "match": false,
+      "note": "Valid in JavaScript"
+    },
+    {
+      "text": "café",
+      "match": false,
+      "note": "Valid in Python, JavaScript and modern C++"
+    }
+  ],
+  "instead": {
+    "title": "Add the keyword list for your language",
+    "body": "If you are generating code, adding a prefix such as `user_` to every name avoids keyword clashes completely.",
+    "tests": [
+      {
+        "args": [
+          "snake_case"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "while"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "whileLoop"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "123abc"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

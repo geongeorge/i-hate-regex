@@ -1,0 +1,61 @@
+{
+  "verdict": "Checks the shape exactly. A typo can still pass, so verify the checksum before sending anything.",
+  "cases": [
+    {
+      "text": "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+      "match": true,
+      "note": "The current prefix"
+    },
+    {
+      "text": "xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+      "match": true,
+      "note": "The same account with the older prefix"
+    },
+    {
+      "text": "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr",
+      "match": false,
+      "note": "One character short"
+    },
+    {
+      "text": "nano_2t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+      "match": false,
+      "note": "The first character must be 1 or 3"
+    }
+  ],
+  "failures": [
+    {
+      "text": "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr1",
+      "match": true,
+      "note": "The last character is wrong, so the checksum fails"
+    },
+    {
+      "text": "nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3?amount=1000",
+      "match": false,
+      "note": "A payment link from a QR code. Take the address out first"
+    }
+  ],
+  "instead": {
+    "title": "Verify the checksum",
+    "body": "The last 8 characters are a BLAKE2b hash of the public key, which a regex can’t calculate. This uses [@noble/hashes](https://www.npmjs.com/package/@noble/hashes) for the hash.",
+    "tests": [
+      {
+        "args": [
+          "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr1"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

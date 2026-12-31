@@ -8,9 +8,9 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
 
   return (
     <main className="system-page">
-      <div className="system-terminal" role="alert">
-        <div className="terminal-bar"><span>error</span><code>runtime_exception</code></div>
-        <div className="system-terminal-body">
+      <div className="system-card" role="alert">
+        <div>
+          <h1>Something went wrong</h1>
           <ErrorComponent error={error} />
           <div className="system-actions">
             <button className="button ghost-button" type="button" onClick={() => router.invalidate()}><ArrowCounterClockwise size={16} /> Try again</button>

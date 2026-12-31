@@ -1,0 +1,71 @@
+{
+  "verdict": "Good for checking the shape before a database query. It doesn’t check the version.",
+  "cases": [
+    {
+      "text": "c73bcdcc-2669-4bf6-81d3-e4ae73fb11fd",
+      "match": true,
+      "note": "Lowercase"
+    },
+    {
+      "text": "C73BCDCC-2669-4BF6-81D3-E4AE73FB11FD",
+      "match": true,
+      "note": "Uppercase is the same UUID"
+    },
+    {
+      "text": "00000000-0000-0000-0000-000000000000",
+      "match": true,
+      "note": "The nil UUID. Often a sign that something wasn’t set"
+    },
+    {
+      "text": "c73bcdcc26694bf681d3e4ae73fb11fd",
+      "match": false,
+      "note": "No hyphens"
+    },
+    {
+      "text": "c73bcdcc-2669-4bf6-81d3-e4an73fb11fd",
+      "match": false,
+      "note": "`n` isn’t a hex digit"
+    }
+  ],
+  "failures": [
+    {
+      "text": "12345678-1234-f234-1234-123456789012",
+      "match": true,
+      "note": "Version f doesn’t exist"
+    },
+    {
+      "text": "{c73bcdcc-2669-4bf6-81d3-e4ae73fb11fd}",
+      "match": false,
+      "note": "Microsoft tools add braces"
+    },
+    {
+      "text": "urn:uuid:c73bcdcc-2669-4bf6-81d3-e4ae73fb11fd",
+      "match": false,
+      "note": "The official URN form"
+    }
+  ],
+  "instead": {
+    "title": "Check the version, and store it as a UUID",
+    "body": "The version is the first digit of the third group. In a database, use the `uuid` type: it takes 16 bytes instead of 36 and ignores case. A valid UUID is not a permission check.",
+    "tests": [
+      {
+        "args": [
+          "c73bcdcc-2669-4bf6-81d3-e4ae73fb11fd"
+        ],
+        "returns": 4
+      },
+      {
+        "args": [
+          "123e4567-e89b-12d3-a456-426655440000"
+        ],
+        "returns": 1
+      },
+      {
+        "args": [
+          "12345678-1234-f234-1234-123456789012"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

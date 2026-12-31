@@ -1,7 +1,8 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { ArrowRight, CheckCircle, XCircle } from '@phosphor-icons/react'
+import { InlineMarkdown, PatternDetail } from '~/components/PatternDetail'
 import { RegexWorkbench } from '~/components/RegexWorkbench'
 import { getCatalogDraft, getCatalogEntry, getRelatedEntries } from '~/data/catalog'
+import { getPatternDetail } from '~/data/details'
 import { canonicalLink, jsonLd, seo, siteUrl } from '~/utils/seo'
 
 export const Route = createFileRoute('/expr/$id')({
@@ -11,11 +12,11 @@ export const Route = createFileRoute('/expr/$id')({
     if (!draft || !entry) throw notFound()
     return {
       draft,
-      tagline: entry.tagline,
+      detail: getPatternDetail(entry.id),
       description: entry.description,
       id: entry.id,
       title: entry.title,
-      related: getRelatedEntries(entry.id).map(({ id, title, tagline }) => ({ id, title, tagline })),
+      related: getRelatedEntries(entry.id).map(({ id, title }) => ({ id, title })),
     }
   },
   head: ({ loaderData }) => ({
@@ -53,64 +54,36 @@ export const Route = createFileRoute('/expr/$id')({
   component: LibraryRegex,
 })
 
-function splitExamples(pattern: string, flags: string, testText: string) {
-  const lines = testText.split('\n').map((line) => line.trim()).filter(Boolean)
-  try {
-    const scanFlags = flags.replace(/g/g, '')
-    return {
-      matching: lines.filter((line) => new RegExp(pattern, scanFlags).test(line)),
-      failing: lines.filter((line) => !new RegExp(pattern, scanFlags).test(line)),
-    }
-  } catch {
-    return { matching: [], failing: [] }
-  }
-}
-
 function LibraryRegex() {
-  const { draft, tagline, id, related } = Route.useLoaderData()
-  const { matching, failing } = splitExamples(draft.pattern, draft.flags, draft.testText)
+  const { draft, description, detail, id, related } = Route.useLoaderData()
 
   return (
-    <>
-      <RegexWorkbench initialDraft={draft} sourceLabel={tagline} mode="library" embedPath={`/embed/expr/${id}`} />
-
-      <section className="pattern-extras" aria-label="Examples and related patterns">
-        <div className="extras-grid">
-          <div className="extras-block">
-            <h2>Strings that match</h2>
-            <ul className="example-list">
-              {matching.map((line) => (
-                <li key={line}><CheckCircle size={14} weight="fill" /> <code>{line}</code></li>
-              ))}
-              {!matching.length && <li className="example-empty">No matching samples for this pattern.</li>}
-            </ul>
-          </div>
-          <div className="extras-block">
-            <h2>Strings that don’t match</h2>
-            <ul className="example-list failing">
-              {failing.map((line) => (
-                <li key={line}><XCircle size={14} weight="fill" /> <code>{line}</code></li>
-              ))}
-              {!failing.length && <li className="example-empty">Every sample above matches.</li>}
-            </ul>
-          </div>
+    <RegexWorkbench
+      initialDraft={draft}
+      mode="library"
+      embedPath={`/embed/expr/${id}`}
+      intro={
+        <div className="pattern-intro">
+          <p>{description}</p>
+          {detail && (
+            <p className="verdict">
+              <InlineMarkdown>{detail.verdict}</InlineMarkdown> <a href="#instead">What to do instead</a>
+            </p>
+          )}
         </div>
-
-        {related.length > 0 && (
-          <div className="related-block">
-            <h2>Related patterns</h2>
-            <div className="related-grid">
-              {related.map((item) => (
-                <Link key={item.id} to="/expr/$id" params={{ id: item.id }} className="related-card">
-                  <span className="related-title">{item.title}</span>
-                  <span className="related-tagline">{item.tagline}</span>
-                  <ArrowRight size={14} weight="bold" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-    </>
+      }
+      aside={related.length > 0 && (
+        <nav className="related" aria-labelledby="related-title">
+          <h2 id="related-title">Related patterns</h2>
+          <ul>
+            {related.map((item) => (
+              <li key={item.id}><Link to="/expr/$id" params={{ id: item.id }}>{item.title}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    >
+      {detail && <PatternDetail {...detail} />}
+    </RegexWorkbench>
   )
 }

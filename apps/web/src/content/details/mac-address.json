@@ -1,0 +1,66 @@
+{
+  "verdict": "Matches the colon form only. Windows and Cisco write MAC addresses differently, so normalize them first.",
+  "cases": [
+    {
+      "text": "01:02:03:04:ab:cd",
+      "match": true,
+      "note": "Lowercase"
+    },
+    {
+      "text": "01:02:03:04:AB:CD",
+      "match": true,
+      "note": "Uppercase"
+    },
+    {
+      "text": "01:02:03:04:ab",
+      "match": false,
+      "note": "Only five pairs"
+    },
+    {
+      "text": "01:02:03:04:ab:cg",
+      "match": false,
+      "note": "`g` isn’t a hex digit"
+    }
+  ],
+  "failures": [
+    {
+      "text": "01-02-03-04-AB-CD",
+      "match": false,
+      "note": "How Windows shows it"
+    },
+    {
+      "text": "0102.0304.abcd",
+      "match": false,
+      "note": "How Cisco shows it"
+    },
+    {
+      "text": "ff:ff:ff:ff:ff:ff",
+      "match": true,
+      "note": "The broadcast address, which no device has"
+    }
+  ],
+  "instead": {
+    "title": "Convert every format to one",
+    "body": "You need one format to compare or look up addresses anyway. Don’t treat a MAC address as an identity: phones change theirs at random, and anyone can set their own.",
+    "tests": [
+      {
+        "args": [
+          "01-02-03-04-AB-CD"
+        ],
+        "returns": "01:02:03:04:ab:cd"
+      },
+      {
+        "args": [
+          "0102.0304.abcd"
+        ],
+        "returns": "01:02:03:04:ab:cd"
+      },
+      {
+        "args": [
+          "01:02:03:04:ab"
+        ],
+        "returns": null
+      }
+    ]
+  }
+}

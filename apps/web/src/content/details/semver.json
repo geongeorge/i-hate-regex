@@ -1,0 +1,93 @@
+{
+  "verdict": "Safe to use. This is the pattern the SemVer project suggests. Use code when you need to compare versions.",
+  "cases": [
+    {
+      "text": "1.0.0-alpha.1",
+      "match": true,
+      "note": "A pre-release version"
+    },
+    {
+      "text": "1.0.0+build.1848",
+      "match": true,
+      "note": "Build metadata"
+    },
+    {
+      "text": "1.2",
+      "match": false,
+      "note": "All three numbers are required"
+    },
+    {
+      "text": "01.1.1",
+      "match": false,
+      "note": "No leading zeros"
+    },
+    {
+      "text": "1.2.3-0123",
+      "match": false,
+      "note": "No leading zeros in numeric pre-release parts either"
+    },
+    {
+      "text": "1.0.0-0A.is.legal",
+      "match": true,
+      "note": "The leading zero is fine here, because the part has a letter"
+    }
+  ],
+  "failures": [
+    {
+      "text": "v1.2.3",
+      "match": false,
+      "note": "A common Git tag. Remove the `v` first"
+    },
+    {
+      "text": "^1.2.3",
+      "match": false,
+      "note": "A range from package.json, not a version"
+    },
+    {
+      "text": "99999999999999999999.0.0",
+      "match": true,
+      "note": "Valid, but too big for a JavaScript number"
+    }
+  ],
+  "instead": {
+    "title": "Compare versions with code",
+    "body": "Sorting versions as text puts 1.10.0 before 1.9.0. This follows the ordering rules in the spec. For ranges like `^1.2.3`, use the [semver](https://www.npmjs.com/package/semver) package.",
+    "tests": [
+      {
+        "args": [
+          "1.10.0",
+          "1.9.0"
+        ],
+        "returns": 1
+      },
+      {
+        "args": [
+          "1.0.0-alpha",
+          "1.0.0"
+        ],
+        "returns": -1
+      },
+      {
+        "args": [
+          "1.0.0-alpha.2",
+          "1.0.0-alpha.10"
+        ],
+        "returns": -1
+      },
+      {
+        "args": [
+          "1.0.0+a",
+          "1.0.0+b"
+        ],
+        "returns": 0
+      },
+      {
+        "args": [
+          "1.0.0-alpha.1",
+          "1.0.0-alpha.beta"
+        ],
+        "returns": -1
+      }
+    ]
+  }
+}

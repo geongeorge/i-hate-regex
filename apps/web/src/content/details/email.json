@@ -1,0 +1,85 @@
+{
+  "verdict": "A good typo check for a form. Only a confirmation email can prove that an address exists.",
+  "cases": [
+    {
+      "text": "geon@ihateregex.io",
+      "match": true,
+      "note": "A plain address"
+    },
+    {
+      "text": "first.last+tag@mail.example.co.uk",
+      "match": true,
+      "note": "Plus tags and subdomains are fine"
+    },
+    {
+      "text": "hello@",
+      "match": false,
+      "note": "Nothing after the @"
+    },
+    {
+      "text": "email@gmail",
+      "match": false,
+      "note": "No dot in the domain"
+    },
+    {
+      "text": "theproblem@test@gmail.com",
+      "match": true,
+      "finds": "test@gmail.com",
+      "note": "There are no anchors, so it finds a valid address inside the bad one"
+    }
+  ],
+  "failures": [
+    {
+      "text": "me@example..com",
+      "match": true,
+      "note": "Two dots in a row can’t be a real domain"
+    },
+    {
+      "text": "<geon@ihateregex.io>,",
+      "match": true,
+      "finds": "<geon@ihateregex.io>,",
+      "note": "Brackets and commas come along when you search in text"
+    },
+    {
+      "text": "user@localhost",
+      "match": false,
+      "note": "Valid on a private network, but there is no dot"
+    },
+    {
+      "text": "\"john doe\"@example.com",
+      "match": true,
+      "finds": "doe\"@example.com",
+      "note": "A valid quoted address, but the match starts halfway through"
+    }
+  ],
+  "instead": {
+    "title": "Check for an @, then send a confirmation email",
+    "body": "A stricter pattern rejects real people and still can’t catch `gmial.com`. In HTML, `<input type=\"email\">` gives you this check for free.",
+    "tests": [
+      {
+        "args": [
+          "geon@ihateregex.io"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "user@localhost"
+        ],
+        "returns": true
+      },
+      {
+        "args": [
+          "hello@"
+        ],
+        "returns": false
+      },
+      {
+        "args": [
+          "john doe@example.com"
+        ],
+        "returns": false
+      }
+    ]
+  }
+}

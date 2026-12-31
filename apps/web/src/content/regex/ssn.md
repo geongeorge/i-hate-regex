@@ -1,6 +1,5 @@
-This expression can be used to find or validate a hyphen-separated Social Security Number (SSN) in the format **NNN-NN-NNNN**. 
+The `(?!...)` parts are negative lookaheads. Each one rejects a value before the digits are matched:
 
-An SSN cannot:
-- Contain all zeroes in any specific group (e.g 000-##-####, ###-00-####, or ###-##-0000)
-- Begin with 666.
-- Begin with any value from 900-999.
+- `(?!0{3})(?!6{3})[0-8]\d{2}` is the first group: not 000, not 666 and not 900 to 999
+- `(?!0{2})\d{2}` is the second group: not 00
+- `(?!0{4})\d{4}` is the last group: not 0000

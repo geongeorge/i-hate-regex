@@ -19,6 +19,7 @@ export type CatalogEntry = {
   id: string
   title: string
   tagline: string
+  category: string
   description: string
   regex: string
   flag: string
@@ -26,4 +27,23 @@ export type CatalogEntry = {
   cheatRegex: Array<string>
   embedHeight: number
   tags: Array<string>
+}
+
+export type PatternClaim = {
+  text: string
+  match: boolean
+  /** What the regex matches, when that isn't the whole text. */
+  finds?: string
+  note: string
+}
+
+export type PatternDetail = {
+  verdict: string
+  cases: Array<PatternClaim>
+  failures: Array<PatternClaim>
+  instead: {
+    title: string
+    body: string
+    tests: Array<{ args: Array<unknown>; returns: unknown }>
+  }
 }

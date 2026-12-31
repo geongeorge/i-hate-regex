@@ -517,11 +517,12 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
   return (
     <section className="panel diagram-panel" aria-labelledby="diagram-title">
       <div className="panel-heading">
-        <div>
-          <span className="eyebrow">Structure</span>
-          <h2 id="diagram-title">Railroad diagram</h2>
-        </div>
+        <h2 id="diagram-title">Diagram</h2>
         <div className="panel-tools">
+          <span className="panel-status" aria-live="polite">
+            {rendering && <CircleNotch className="spin" size={14} />}
+            {exportNote ?? (rendering ? 'Drawing' : '')}
+          </span>
           <button
             className={`panel-action ${engine === 'interactive' ? 'panel-action-active' : ''}`}
             type="button"
@@ -537,17 +538,13 @@ export function RegexDiagram({ pattern, flags, error, embedPath, hoverRange, onN
             <DownloadSimple size={13} /> PNG
           </button>
           <button className="panel-action" type="button" onClick={copySvg} disabled={exportDisabled} title="Copy the diagram SVG markup to the clipboard">
-            <CopySimple size={13} /> Copy
+            <CopySimple size={13} /> Copy SVG
           </button>
           {embedPath && (
             <button className="panel-action" type="button" onClick={copyEmbedCode} disabled={exportDisabled} title="Copy an iframe snippet that embeds this diagram on any site">
               <Code size={13} /> Embed
             </button>
           )}
-          <span className="panel-status" aria-live="polite">
-            {rendering ? <CircleNotch className="spin" size={15} /> : <Graph size={15} />}
-            {exportNote ?? (rendering ? 'Drawing' : 'Live')}
-          </span>
         </div>
       </div>
 

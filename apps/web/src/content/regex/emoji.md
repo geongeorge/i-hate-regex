@@ -1,5 +1,5 @@
+JavaScript stores most emoji as two code units, called a surrogate pair. This pattern was written before regex could handle them as one character, so it spells out the halves:
 
-Unicode standards published a list of all [emoji data](https://www.unicode.org/Public/emoji/12.1/emoji-data.txt)
-
-
-> In 2015, Oxford Dictionaries named the Face with Tears of Joy emoji (😂) the **Word of the Year**
+- `\ud83c[\ud000-\udfff]` and the two like it match a first half followed by a second half
+- `[\u2000-\u3300]` covers older symbols that fit in one code unit, along with a lot of other characters
+- `\u00a9` and `\u00ae` are © and ®

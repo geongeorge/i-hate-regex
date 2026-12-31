@@ -1,4 +1,4 @@
-A media access control address is a unique identifier assigned to a network interface controller for use as a network address within a network.
+- `[a-fA-F0-9]{2}` is the first pair of hex digits.
+- `(:[a-fA-F0-9]{2}){5}` is a colon and another pair, five times.
 
-The expression is a 6 byte hexadecimal which is separated by `colon (:)` or a `dash (-)`.
-
+To accept dashes too, capture the first separator and reuse it: `^[a-fA-F0-9]{2}([:-])(?:[a-fA-F0-9]{2}\1){4}[a-fA-F0-9]{2}$`. The `\1` stops it from accepting a mix of both.
