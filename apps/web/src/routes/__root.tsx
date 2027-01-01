@@ -5,6 +5,8 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { ThemeToggle } from '~/components/ThemeToggle'
 import { authClient } from '~/lib/auth-client'
 import { getCanonicalRedirect } from '~/server/host'
+import monoFont from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
+import sansFont from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url'
 import appCss from '~/styles/app.css?url'
 import { seo } from '~/utils/seo'
 
@@ -32,6 +34,8 @@ export const Route = createRootRoute({
       }),
     ],
     links: [
+      { rel: 'preload', href: sansFont, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', href: monoFont, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
@@ -65,7 +69,7 @@ function SiteHeader() {
         </Link>
 
         <button className="mobile-menu-button" type="button" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} aria-controls="site-navigation">
-          {open ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
+          {open ? <X size={20} /> : <List size={20} />}
         </button>
 
         <nav id="site-navigation" className={open ? 'site-nav open' : 'site-nav'} aria-label="Primary navigation">

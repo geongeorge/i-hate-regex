@@ -27,6 +27,8 @@ export const Route = createFileRoute('/')({
   component: Home,
 })
 
+const shortcuts = [['email', 'Email'], ['password', 'Password'], ['url', 'URL'], ['date', 'Date'], ['ip', 'IPv4'], ['uuid', 'UUID']]
+
 function Home() {
   const { q } = Route.useSearch()
   const [query, setQuery] = useState(q ?? '')
@@ -40,16 +42,22 @@ function Home() {
 
   return (
     <main className="page">
-      <header className={`home-intro ${query ? 'is-searching' : ''}`}>
-        <div>
-          <h1>Find a regex.<br />See why it works.</h1>
-          <label className="catalog-search">
-            <MagnifyingGlass size={20} />
-            <span className="sr-only">Search patterns</span>
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Email, date, phone…" />
-          </label>
-        </div>
-        <PatternDemo />
+      <header className="home-intro">
+        <h1><span>Find a regex.</span> <span>See why it works.</span></h1>
+        <p>{catalog.length} tested patterns, each explained piece by piece.</p>
+        <label className="catalog-search">
+          <MagnifyingGlass size={20} />
+          <span className="sr-only">Search patterns</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Email, date, phone…" />
+        </label>
+        {!query && (
+          <>
+            <nav className="home-shortcuts" aria-label="Common patterns">
+              {shortcuts.map(([id, name]) => <Link key={id} to="/expr/$id" params={{ id }}>{name}</Link>)}
+            </nav>
+            <PatternDemo />
+          </>
+        )}
       </header>
 
       {categories.map((category) => {
