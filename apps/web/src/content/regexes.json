@@ -355,7 +355,7 @@
         "category": "IDs and payments",
         "example": "c73bcdcc-2669-4bf6-81d3-e4ae73fb11fd",
         "description": "A UUID with hyphens, in upper or lower case.",
-        "regex": "^[0-9a-fA-F]{8}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{12}$",
+        "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
         "flag": "gm",
         "matchText": [
             "123e4567-e89b-12d3-a456-426655440000",
@@ -368,7 +368,6 @@
         "cheatRegex": [
             "/^/",
             "/$/",
-            "/\\b/",
             "/\\d/",
             "/[a-zA-Z0-9]/",
             "/(hello){4}/"
