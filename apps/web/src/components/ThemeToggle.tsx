@@ -29,7 +29,7 @@ export function ThemeToggle() {
       aria-label={`Switch to ${nextTheme} mode`}
       title={`Switch to ${nextTheme} mode`}
     >
-      {theme === 'dark' ? <Sun size={17} weight="bold" /> : <Moon size={17} weight="bold" />}
+      {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
     </button>
   )
 }
